@@ -27,7 +27,11 @@ export default function CarePage() {
     } catch { setError("連線失敗，保留最後一次載入的資料。"); }
     finally { setLoading(false); }
   }, []);
-  useEffect(() => { void refresh(); const interval = window.setInterval(() => void refresh(), 60000); return () => window.clearInterval(interval); }, [refresh]);
+  useEffect(() => {
+    const initialRefresh = window.setTimeout(() => void refresh(), 0);
+    const interval = window.setInterval(() => void refresh(), 60000);
+    return () => { window.clearTimeout(initialRefresh); window.clearInterval(interval); };
+  }, [refresh]);
   useEffect(() => { if (!selected) return; const handleKey = (event: KeyboardEvent) => { if (event.key === "Escape") setSelected(null); }; window.addEventListener("keydown", handleKey); return () => window.removeEventListener("keydown", handleKey); }, [selected]);
   const visibleCases = useMemo(() => cases.filter((item) => filter === "all" || item.status === filter).sort((a, b) => ({ red: 0, yellow: 1, green: 2, gray: 3 }[a.status] - { red: 0, yellow: 1, green: 2, gray: 3 }[b.status])), [cases, filter]);
   const counts = { red: cases.filter((item) => item.status === "red").length, yellow: cases.filter((item) => item.status === "yellow").length, green: cases.filter((item) => item.status === "green").length, gray: cases.filter((item) => item.status === "gray").length };
