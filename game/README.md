@@ -1,0 +1,22 @@
+# Map 網站示範版
+
+本目錄是 B 分支的網站，使用 Next.js App Router、TypeScript 和 Tailwind CSS。
+
+## 啟動
+
+    pnpm install
+    pnpm dev
+
+開啟終端機顯示的本機網址，通常是 http://localhost:3000。
+
+## 頁面
+
+- /：身分選擇首頁
+- /elder：長者服務
+- /report：需要協助表單
+- /emergency：緊急求助示範流程
+- /care：關懷者儀表板
+
+示範 API：/api/demo。資料是虛構且暫存在伺服器記憶體；不會真的撥打、通知、分享定位或上傳照片。這不是可處理真實長者資料的正式服務。
+
+需求依專案根目錄的 BRIEF.md；C 的規格審查結果及功能測試交接資料在 tests/。
