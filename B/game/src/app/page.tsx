@@ -17,7 +17,7 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-art" aria-label="社區關懷示意圖">
-            <div className="art-topline"><span>CARE NEARBY</span><span>25°01&apos; N · 121°32&apos; E</span></div>
+            <div className="art-topline"><span>CARE NEARBY</span><span>TAIPEI · COMMUNITY CARE</span></div>
             <div className="map-sketch">
               <svg viewBox="0 0 580 380" role="img" aria-label="以街區線條和關懷標記呈現的示意地圖">
                 <path className="street wide" d="M-10 98C95 106 110 54 192 66s114 91 184 70 117-77 216-46" />
@@ -30,8 +30,14 @@ export default function Home() {
                 <path className="park" d="M221 40c44-17 71-11 91 20 15 23-5 50-35 51-41 1-76-37-56-71Z" />
                 <path className="park" d="M393 231c36-28 85-11 82 28-2 30-44 53-75 36-25-13-29-44-7-64Z" />
                 <path className="water" d="M-12 178c79 15 119 35 180 32s103-35 162-27 102 42 158 35 77-23 108-20" />
+                <path className="care-route" d="M84 277c49-48 78-65 134-54s74 42 123 25 64-64 116-82" />
+                <g className="map-house" transform="translate(63 73)"><path className="house-roof" d="m0 28 34-25 34 25Z"/><rect x="7" y="27" width="54" height="43" rx="5"/><rect className="house-door" x="29" y="46" width="12" height="24" rx="3"/><rect className="house-window" x="13" y="37" width="10" height="10" rx="2"/><rect className="house-window" x="46" y="37" width="10" height="10" rx="2"/></g>
+                <g className="map-house house-second" transform="translate(415 104) scale(.82)"><path className="house-roof" d="m0 28 34-25 34 25Z"/><rect x="7" y="27" width="54" height="43" rx="5"/><rect className="house-door" x="29" y="46" width="12" height="24" rx="3"/><rect className="house-window" x="13" y="37" width="10" height="10" rx="2"/><rect className="house-window" x="46" y="37" width="10" height="10" rx="2"/></g>
+                <g className="map-tree" transform="translate(331 55)"><circle cx="18" cy="17" r="17"/><circle cx="34" cy="22" r="14"/><path d="M26 30v18"/></g>
+                <g className="map-tree tree-second" transform="translate(165 276) scale(.8)"><circle cx="18" cy="17" r="17"/><circle cx="34" cy="22" r="14"/><path d="M26 30v18"/></g>
                 <g className="pin pin-one"><circle r="21" /><text y="6">2</text></g><g className="pin pin-two"><circle r="21" /><text y="6">1</text></g><g className="pin pin-three"><circle r="21" /><text y="6">3</text></g>
               </svg>
+              <span className="map-place place-one">松林里</span><span className="map-place place-two">新和里</span><span className="map-place place-three">文德里</span>
               <div className="map-stamp" aria-label="Map 社區守望示意章"><strong>MAP</strong><span>NEIGHBORHOOD<br />CARE NETWORK</span><i>✳</i></div>
               <div className="floating-card"><span className="pulse-dot" /><span><strong>今日守望小記</strong><small>3 次平安回報・虛構示範</small></span><b>✦</b></div>
             </div>
