@@ -65,10 +65,11 @@ export default function Home() {
               <span className="entry-cta">前往關懷者專區 <b>→</b></span>
             </Link>
           </div>
-          <div className="care-flow" aria-label="關懷流程示意">
-            <div><span>01</span><strong>留下回報</strong><small>用簡單方式說聲平安</small></div><i aria-hidden="true">→</i>
-            <div><span>02</span><strong>看見需要</strong><small>關懷者掌握示範狀態</small></div><i aria-hidden="true">→</i>
-            <div><span>03</span><strong>彼此照應</strong><small>讓社區關心更靠近</small></div>
+          <div className="care-flow" aria-label="每日守望時間軸（示範說明）">
+            <div><span>09:00</span><strong>平安回報</strong><small>每日關心的起點</small></div><i aria-hidden="true">→</i>
+            <div><span>09:30</span><strong>溫和提醒</strong><small>規劃中的 LINE 提醒</small></div><i aria-hidden="true">→</i>
+            <div><span>10:00</span><strong>語音關懷</strong><small>規劃中的電話提醒</small></div><i aria-hidden="true">→</i>
+            <div><span>11:00</span><strong>通知關懷網</strong><small>示意逾時升級流程</small></div>
           </div>
           <DemoNotice>目前為課程示範網站，使用虛構資料；尚未連接真實個案、LINE、簡訊或語音服務。</DemoNotice>
         </section>
