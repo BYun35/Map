@@ -65,6 +65,10 @@
 @media(max-width:650px){.hero-wrap{padding-top:45px;padding-bottom:45px}.hero-copy h1{font-size:49px}.hero-lede{font-size:15px}.hero-art{min-height:300px}.map-sketch{height:228px}.map-stamp{width:66px;height:66px;top:9px;left:0}.map-stamp strong{font-size:17px}.map-stamp span{font-size:5px}.floating-card{right:2px;bottom:4px;min-width:204px;padding:10px 12px}.choose-section{padding-top:47px;padding-bottom:45px}.section-heading h2{font-size:29px}.entry-card{min-height:0;padding:22px}.entry-card h3{font-size:25px}.care-flow{margin:23px 0;padding:15px 12px;gap:7px}.care-flow>div{grid-template-columns:28px auto;column-gap:6px}.care-flow>div>span{width:27px;height:27px;border-radius:9px;font-size:9px}.care-flow strong{font-size:11px}.care-flow small{max-width:95px;font-size:8px}.care-flow>i{font-size:12px}.quote-strip{width:calc(100% - 34px);margin-top:24px;padding:15px}.quote-strip p{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.pin-one,.pin-two,.pin-three,.pulse-dot{animation:none}}
 
+/* Keep elder actions at least 90vw wide on narrow phones. */
+.elder-page{width:min(720px,calc(100vw - 24px))}
+@media(max-width:650px){.elder-page{width:calc(100vw - 24px)}.elder-action-list,.elder-action{width:100%}}
+
 /* Signature illustration: a neighborhood map with homes, gardens, and a care route */
 .hero-wrap{padding-top:78px;padding-bottom:82px;gap:clamp(38px,6vw,86px)}
 .hero-copy{position:relative;z-index:1}

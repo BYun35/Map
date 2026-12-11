@@ -11,6 +11,10 @@ export default function ElderPage() {
 
   async function checkIn() {
     if (busy) return;
+    if (checked) {
+      setMessage("今日已完成報平安，謝謝你的回報。");
+      return;
+    }
     setBusy(true); setMessage("");
     try {
       const response = await fetch("/api/demo", { method: "POST", headers: { "Content-Type": "application/json", "Idempotency-Key": "demo-checkin-today" }, body: JSON.stringify({ action: "checkin" }) });
@@ -28,10 +32,10 @@ export default function ElderPage() {
     <div className="elder-action-list">
       <button className="elder-action action-safe" onClick={checkIn} disabled={busy}><span className="action-symbol" aria-hidden="true">✓</span><span className="action-copy"><strong>{busy ? "正在送出…" : checked ? "今天已報平安" : "我今天很好，報平安"}</strong><small>輕輕一按，讓關心你的人知道你平安</small></span><span className="action-chevron" aria-hidden="true">→</span></button>
       <Link className="elder-action action-help" href="/report"><span className="action-symbol" aria-hidden="true">＋</span><span className="action-copy"><strong>我需要協助</strong><small>有些狀況想告訴關懷者，請他們聯絡我</small></span><span className="action-chevron" aria-hidden="true">→</span></Link>
-      <Link className="elder-action action-emergency" href="/emergency"><span className="action-symbol" aria-hidden="true">!</span><span className="action-copy"><strong>緊急求助</strong><small>啟動 5 秒確認，並提供撥打 119 的選項</small></span><span className="action-chevron" aria-hidden="true">→</span></Link>
+      <Link className="elder-action action-emergency" href="/emergency"><span className="action-symbol" aria-hidden="true">!</span><span className="action-copy"><strong>緊急求助</strong><small>啟動 5 秒確認；示範頁不會撥打電話</small></span><span className="action-chevron" aria-hidden="true">→</span></Link>
     </div>
     <div className="elder-feedback" aria-live="polite">{message && <><span className={checked ? "feedback-check" : "feedback-alert"}>{checked ? "✓" : "!"}</span><strong>{message}</strong></>}</div>
-    <div className="info-card"><span className="info-icon">i</span><p><strong>需要立即的緊急協助？</strong><br />請使用緊急求助，或直接撥打 119。網站不會替你自動撥號。</p><a href="tel:119">撥打 119 <span>↗</span></a></div>
+    <div className="info-card"><span className="info-icon">i</span><p><strong>需要立即的緊急協助？</strong><br />本示範網站不會撥打電話。若遇緊急狀況，請使用手機的電話功能自行撥打 119。</p></div>
     <DemoNotice>示範模式：報平安資料只存在暫時的示範服務中，重新啟動後會重設。</DemoNotice>
   </main></PageFrame>;
 }
