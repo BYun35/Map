@@ -8,40 +8,50 @@ export default function Home() {
       <main>
         <section className="hero-wrap">
           <div className="hero-copy">
-            <div className="eyebrow"><span className="eyebrow-dot" />社區關懷・安心守望</div>
-            <h1>讓每一聲<br /><em>「我很好」</em>，<br className="mobile-break" />都有人聽見。</h1>
-            <p className="hero-lede">一個為長者與社區關懷者設計的安心入口。<br />簡單回報，及時關心，讓彼此照應更容易。</p>
+            <div className="eyebrow"><span className="eyebrow-dot" />MAP・社區安心守望</div>
+            <h1>讓每一聲早安，<br /><em>成為最溫柔的守護網。</em></h1>
+            <p className="hero-lede">為長者與社區關懷者打造簡單的平安回報入口。<br />一句回報，讓關心更靠近。</p>
+            <div className="home-schedule" aria-label="每日守望時間軸，示範規劃">
+              <div className="home-schedule-heading"><strong>每日守望時間軸</strong><span>台灣時間・示範規劃</span></div>
+              <div className="home-schedule-grid">
+                <div className="schedule-step schedule-checkin"><strong>07:00–09:00</strong><span>平安回報</span></div>
+                <div className="schedule-step"><strong>09:30</strong><span>LINE 溫和提醒</span></div>
+                <div className="schedule-step"><strong>10:00</strong><span>語音關懷</span></div>
+                <div className="schedule-step schedule-alert"><strong>11:00</strong><span>通知關懷網</span></div>
+              </div>
+            </div>
             <div className="hero-actions">
               <Link className="button button-dark" href="/elder">開始使用 <span aria-hidden="true">↗</span></Link>
               <a className="text-link" href="#choose">先選擇使用身分 <span aria-hidden="true">↓</span></a>
             </div>
           </div>
-          <div className="hero-art" aria-label="社區關懷示意圖">
-            <div className="art-topline"><span>CARE NEARBY</span><span>TAIPEI · COMMUNITY CARE</span></div>
-            <div className="map-sketch">
-              <svg viewBox="0 0 580 380" role="img" aria-label="以街區線條和關懷標記呈現的示意地圖">
-                <path className="street wide" d="M-10 98C95 106 110 54 192 66s114 91 184 70 117-77 216-46" />
-                <path className="street" d="M15 4c7 89 73 139 50 220s-8 118 38 170" />
-                <path className="street" d="M186 -8c-15 79 30 112 12 190s-41 133-18 211" />
-                <path className="street" d="M320 -12c-26 82 14 124 12 190s26 112 5 210" />
-                <path className="street" d="M465 -8c-8 71 26 134 6 199s-20 114 21 191" />
-                <path className="street" d="M-10 248c98 17 144-10 220 12s140 54 225 27 117-31 157-20" />
-                <path className="street" d="M4 333c74-12 122 8 180 0s125-48 218-29 135 10 190-7" />
-                <path className="park" d="M221 40c44-17 71-11 91 20 15 23-5 50-35 51-41 1-76-37-56-71Z" />
-                <path className="park" d="M393 231c36-28 85-11 82 28-2 30-44 53-75 36-25-13-29-44-7-64Z" />
-                <path className="water" d="M-12 178c79 15 119 35 180 32s103-35 162-27 102 42 158 35 77-23 108-20" />
-                <path className="care-route" d="M84 277c49-48 78-65 134-54s74 42 123 25 64-64 116-82" />
-                <g className="map-house" transform="translate(63 73)"><path className="house-roof" d="m0 28 34-25 34 25Z"/><rect x="7" y="27" width="54" height="43" rx="5"/><rect className="house-door" x="29" y="46" width="12" height="24" rx="3"/><rect className="house-window" x="13" y="37" width="10" height="10" rx="2"/><rect className="house-window" x="46" y="37" width="10" height="10" rx="2"/></g>
-                <g className="map-house house-second" transform="translate(415 104) scale(.82)"><path className="house-roof" d="m0 28 34-25 34 25Z"/><rect x="7" y="27" width="54" height="43" rx="5"/><rect className="house-door" x="29" y="46" width="12" height="24" rx="3"/><rect className="house-window" x="13" y="37" width="10" height="10" rx="2"/><rect className="house-window" x="46" y="37" width="10" height="10" rx="2"/></g>
-                <g className="map-tree" transform="translate(331 55)"><circle cx="18" cy="17" r="17"/><circle cx="34" cy="22" r="14"/><path d="M26 30v18"/></g>
-                <g className="map-tree tree-second" transform="translate(165 276) scale(.8)"><circle cx="18" cy="17" r="17"/><circle cx="34" cy="22" r="14"/><path d="M26 30v18"/></g>
-                <g className="pin pin-one"><circle r="21" /><text y="6">2</text></g><g className="pin pin-two"><circle r="21" /><text y="6">1</text></g><g className="pin pin-three"><circle r="21" /><text y="6">3</text></g>
-              </svg>
-              <span className="map-place place-one">松林里</span><span className="map-place place-two">新和里</span><span className="map-place place-three">文德里</span>
-              <div className="map-stamp" aria-label="Map 社區守望示意章"><strong>MAP</strong><span>NEIGHBORHOOD<br />CARE NETWORK</span><i>✳</i></div>
-              <div className="floating-card"><span className="pulse-dot" /><span><strong>今日守望小記</strong><small>3 次平安回報・虛構示範</small></span><b>✦</b></div>
-            </div>
-            <div className="art-bottomline"><span>社區地圖示意</span><span>資料僅供展示</span></div>
+          <div className="hero-art" aria-label="溫暖社區守護插畫">
+            <div className="art-topline"><span>MAP · COMMUNITY CARE</span><span>NEIGHBORHOOD</span></div>
+            <svg className="community-scene" viewBox="0 0 360 280" role="img" aria-label="陽光照耀社區房屋，盾牌上的勾號代表守望與平安">
+              <circle cx="292" cy="55" r="31" className="scene-sun" />
+              <g className="scene-rays"><path d="M292 10v12M292 88v12M247 55h12M325 55h12M260 23l9 9M315 78l9 9M324 23l-9 9M269 78l-9 9" /></g>
+              <path className="scene-ground" d="M19 237h322" />
+              <path className="scene-road" d="M25 254c54-24 94 11 147-7s89-28 164 2" />
+              <path className="scene-house-roof" d="m38 153 66-55 67 55Z" />
+              <rect className="scene-house" x="49" y="151" width="110" height="86" rx="5" />
+              <rect className="scene-door" x="94" y="188" width="27" height="49" rx="3" />
+              <rect className="scene-window" x="62" y="168" width="21" height="21" rx="2" />
+              <rect className="scene-window" x="127" y="168" width="21" height="21" rx="2" />
+              <rect className="scene-building" x="194" y="133" width="112" height="104" rx="7" />
+              <rect className="scene-window" x="210" y="149" width="25" height="25" rx="2" />
+              <rect className="scene-window" x="263" y="149" width="25" height="25" rx="2" />
+              <rect className="scene-door" x="234" y="190" width="32" height="47" rx="3" />
+              <g className="scene-shield" transform="translate(132 119)">
+                <path d="M46 3 87 18v37c0 27-20 47-41 58C25 102 5 82 5 55V18Z" />
+                <path className="scene-check" d="m27 55 13 13 27-29" />
+              </g>
+              <path className="scene-heart-line" d="M116 89c42-25 88-25 130 0" />
+              <circle className="scene-heart-dot" cx="181" cy="72" r="15" />
+              <path className="scene-heart" d="M181 79s-8-5-8-10a4.2 4.2 0 0 1 8-2 4.2 4.2 0 0 1 8 2c0 5-8 10-8 10Z" />
+              <g className="scene-tree"><circle cx="25" cy="204" r="18"/><circle cx="44" cy="194" r="15"/><path d="M35 210v27" /></g>
+              <g className="scene-tree scene-tree-right"><circle cx="325" cy="206" r="18"/><circle cx="340" cy="195" r="14"/><path d="M333 211v26" /></g>
+            </svg>
+            <div className="art-caption"><span>✓</span> 綠燈安心 <i>·</i> 黃燈關懷 <i>·</i> 紅燈即刻守望</div>
           </div>
         </section>
         <section className="choose-section" id="choose">
@@ -64,12 +74,6 @@ export default function Home() {
               <p>查看示範社區狀態、回應通報，掌握需要關心的個案。</p>
               <span className="entry-cta">前往關懷者專區 <b>→</b></span>
             </Link>
-          </div>
-          <div className="care-flow" aria-label="每日守望時間軸（示範說明）">
-            <div><span>09:00</span><strong>平安回報</strong><small>每日關心的起點</small></div><i aria-hidden="true">→</i>
-            <div><span>09:30</span><strong>溫和提醒</strong><small>規劃中的 LINE 提醒</small></div><i aria-hidden="true">→</i>
-            <div><span>10:00</span><strong>語音關懷</strong><small>規劃中的電話提醒</small></div><i aria-hidden="true">→</i>
-            <div><span>11:00</span><strong>通知關懷網</strong><small>示意逾時升級流程</small></div>
           </div>
           <DemoNotice>目前為課程示範網站，使用虛構資料；尚未連接真實個案、LINE、簡訊或語音服務。</DemoNotice>
         </section>
