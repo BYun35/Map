@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { DemoCase, CareStatus, statusLabels } from "@/lib/demo-data";
+import { DemoCase, CareStatus } from "@/lib/demo-data";
 import { DemoNotice, PageFrame, StatusMark } from "@/components/ui";
+import { TaipeiVillageBoundaryMap } from "@/components/taipei-village-boundary-map";
 
 const roles = ["指定家屬", "大樓管理員／保全", "里長／里幹事", "社工／個管師"];
 const filters: { key: "all" | CareStatus; label: string }[] = [{ key: "all", label: "全部個案" }, { key: "red", label: "緊急" }, { key: "yellow", label: "待關懷" }, { key: "green", label: "平安" }, { key: "gray", label: "暫停" }];
@@ -96,12 +97,8 @@ export default function CarePage() {
         {loading ? <div className="empty-state"><span className="loading-ring" />正在載入資料…</div> : visibleCases.length === 0 ? <div className="empty-state"><strong>目前沒有符合條件的個案</strong><span>換一個狀態篩選看看。</span></div> : <div className="case-list">{visibleCases.map((item) => <button className="case-row" key={item.id} onClick={() => setSelected(item)}><span className={"case-avatar avatar-" + item.status}>{item.status === "red" ? "!" : item.status === "yellow" ? "…" : item.status === "green" ? "✓" : "Ⅱ"}</span><span className="case-main"><strong>{item.label}</strong><small>{item.area}・{item.updatedAt}</small></span><StatusMark status={item.status} /><span className="row-arrow">→</span></button>)}</div>}
         <div className="panel-foot">最後更新：{updated || "—"}（台灣時間）</div>
       </section>
-      <section className="panel map-panel"><div className="panel-heading"><div><span className="eyebrow">AREA VIEW</span><h2>社區概況</h2></div><span className="map-tag">示意地圖</span></div>
-        <div className="dashboard-map" role="img" aria-label="臺北市村里界線示意圖，底圖為提供的圖片；彩色點位為虛構個案位置，僅供介面展示">
-          {cases.filter((item) => filter === "all" || item.status === filter).map((item, index) => <span key={item.id} className={"map-dot map-dot-" + item.status} style={{ left: (18 + index * 17) % 78 + 8 + "%", top: (24 + index * 19) % 58 + 20 + "%" }} aria-label={statusLabels[item.status]}><i /></span>)}
-          <span className="map-demo-label">個案點位為虛構示意</span>
-        </div>
-        <div className="map-legend"><span><i className="legend-dot red" />緊急</span><span><i className="legend-dot yellow" />待關懷</span><span><i className="legend-dot green" />平安</span><span><i className="legend-dot gray" />暫停</span></div>
+      <section className="panel map-panel"><div className="panel-heading"><div><span className="eyebrow">AREA VIEW</span><h2>臺北市村里圖</h2></div><span className="map-tag">ArcGIS 圖層</span></div>
+        <TaipeiVillageBoundaryMap />
       </section>
     </div>
     <section className="schedule-panel"><div><span className="eyebrow">DAILY CHECK-IN</span><h2>每日關懷時間軸</h2><p>依核定需求使用台灣時間；此為示範流程，未連接通知服務。</p></div><div className="timeline"><span><i />09:00<span>回報截止</span></span><b /><span><i />09:30<span>LINE 提醒</span></span><b /><span><i />10:00<span>語音提醒</span></span><b /><span><i />11:00<span>轉為黃燈</span></span></div></section>
