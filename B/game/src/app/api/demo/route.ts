@@ -122,8 +122,8 @@ export async function POST(request: Request) {
   if (body.action === "emergency") {
     const caseId = newCaseId();
     const createdAtUtc = new Date().toISOString();
-    cases = [{ id: caseId, label: "示範緊急案件", area: "位置未分享", status: "red", updatedAt: "剛剛", detail: "示範案件已建立；未收集定位或發送真實通知。", origin: "emergency" }, ...cases];
-    return reply({ ok: true, caseId, subjectId: null, createdAtUtc, displayTimezone: "Asia/Taipei", source: "elder_emergency", status: "red", isSubmittedByDelegate: false, phoneStatus: "not_applicable", notificationStatus: "not_applicable", locationStatus: "not_applicable", demo: true }, 201, key, fingerprint);
+    cases = [{ id: caseId, label: "模擬緊急案件", area: "虛構示範區", status: "red", updatedAt: "剛剛", detail: "模擬 GPS、電話與通知流程；未讀取真實位置、未撥號、未發送訊息。", origin: "emergency" }, ...cases];
+    return reply({ ok: true, caseId, subjectId: null, createdAtUtc, displayTimezone: "Asia/Taipei", source: "elder_emergency", status: "red", isSubmittedByDelegate: false, phoneStatus: "simulated", notificationStatus: "simulated", locationStatus: "simulated", simulatedLocation: { latitude: 25, longitude: 121 }, channels: { line: "simulated", sms: "simulated", voice: "simulated" }, demo: true }, 201, key, fingerprint);
   }
 
   if (body.action === "claim") {
@@ -142,3 +142,4 @@ export async function POST(request: Request) {
 
   return NextResponse.json({ error: "不支援的示範操作。" }, { status: 400 });
 }
+
