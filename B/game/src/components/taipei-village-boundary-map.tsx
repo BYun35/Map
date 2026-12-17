@@ -105,12 +105,15 @@ export function TaipeiVillageBoundaryMap() {
         </select>
       </label>
     </div>
-    <div className="dashboard-map village-boundary-map" role="img" aria-label="臺北市實際村里界線圖，可用滑鼠點選村里或從選單定位">
+    <div className="dashboard-map village-boundary-map" style={{ background: "#f2f5ec" }} role="img" aria-label="臺北市實際村里界線圖，可用滑鼠點選村里或從選單定位">
       {villages.length > 0 && <svg className="village-boundary-svg" viewBox={viewBox} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         {visibleVillages.map((village) => <path
           key={village.properties.VILLCODE}
           d={village.path}
           className={selectedCode === village.properties.VILLCODE ? "village-boundary selected" : "village-boundary"}
+          style={selectedCode === village.properties.VILLCODE
+            ? { fill: "#e5a948", stroke: "#243f31", strokeWidth: 2, opacity: 1 }
+            : { fill: "#fff5b5", stroke: "#777361", strokeWidth: 0.65, opacity: 1 }}
           onClick={() => chooseVillage(village)}
         ><title>{village.properties.TOWNNAME}・{village.properties.VILLNAME}</title></path>)}
       </svg>}
