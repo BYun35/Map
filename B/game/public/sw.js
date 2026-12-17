@@ -1,4 +1,4 @@
-const CACHE_NAME = "map-demo-shell-v1";
+const CACHE_NAME = "map-demo-shell-v2";
 const APP_ROUTES = ["/", "/elder", "/report", "/neighbor-report", "/emergency", "/offline.html", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
