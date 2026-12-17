@@ -19,4 +19,7 @@
 
 示範 API：/api/demo。資料是虛構且暫存在伺服器記憶體；不會真的撥打、通知、分享定位或上傳照片。這不是可處理真實長者資料的正式服務。
 
+登入和服務狀態也都是課堂模擬：`demo@map.test` / `map-demo-123`。不需要任何服務商帳號或 API 金鑰。操作流程請見 [INTEGRATION_SETUP.md](./INTEGRATION_SETUP.md)。
+
 需求依專案根目錄的 BRIEF.md；C 的規格審查結果及功能測試交接資料在 tests/。
+
