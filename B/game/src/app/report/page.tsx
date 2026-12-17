@@ -139,7 +139,7 @@ export default function ReportPage({ neighbor = false }: { neighbor?: boolean })
   return <PageFrame active={neighbor ? undefined : "elder"}><main className="inner-page form-page">
     <Link className="back-link" href={neighbor ? "/" : "/elder"}>← {neighbor ? "回首頁" : "返回長者服務"}</Link>
     <div className="form-heading"><span className="eyebrow"><span className="eyebrow-dot" />{neighbor ? "鄰里免登入通報" : "需要協助"}</span><h1>{title}</h1><p>{caseId ? "示範案件已建立；這個編號僅供本次展示，不代表真實單位已受理。" : neighbor ? "看到長者可能需要關心的狀況？請提交免登入示範通報。" : "請選擇狀況並簡單描述，讓關懷者知道。"}</p></div>
-    {!online && <div className="offline-banner" role="status"><strong>目前離線，尚未送出。</strong><span>草稿保存在這台裝置；恢復連線後請自行確認並送出。如有立即危險，請 <a href="tel:119">使用電話撥打 119</a>。</span></div>}
+    {!online && <div className="offline-banner" role="status"><strong>目前離線，尚未送出。</strong><span>草稿保存在這台裝置；恢復連線後請自行確認並送出。如有真正緊急狀況，請用手機撥打 119；課堂模擬頁不會代為撥號。</span></div>}
     {draftAvailable && !caseId && <div className="draft-banner" role="status"><span>找到這台裝置上未送出的示範草稿。</span><button type="button" onClick={restoreDraft}>載入草稿</button></div>}
     {caseId ? <section className="success-panel" aria-live="polite"><span className="success-icon">✓</span><span className="eyebrow">示範案件編號</span><strong className="case-number">{caseId}</strong><p>示範案件已建立。正式網站需連接通知服務後，才能通知真實的關懷者。</p><Link className="button button-dark" href={neighbor ? "/" : "/elder"}>{neighbor ? "返回首頁" : "返回長者服務"}</Link></section> :
     <form className="form-card" onSubmit={submit} noValidate>
@@ -157,5 +157,6 @@ export default function ReportPage({ neighbor = false }: { neighbor?: boolean })
     </form>}
   </main></PageFrame>;
 }
+
 
 
