@@ -75,6 +75,7 @@ export default function Home() {
               <span className="entry-cta">前往關懷者專區 <b>→</b></span>
             </Link>
           </div>
+          <div className="neighbor-entry"><span>你是鄰居或路人？</span><Link href="/neighbor-report">免登入提交社區異常通報 <b aria-hidden="true">→</b></Link></div>
           <DemoNotice>目前為課程示範網站，使用虛構資料；尚未連接真實個案、LINE、簡訊或語音服務。</DemoNotice>
         </section>
         <section className="quote-strip"><BrandMark /><p>一個簡單的回報，讓關心不再只是等待。</p><span>CARE STARTS HERE</span></section>

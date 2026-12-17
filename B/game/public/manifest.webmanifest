@@ -1,0 +1,12 @@
+{
+  "name": "Map 社區安心守望",
+  "short_name": "Map 守望",
+  "description": "社區關懷課程示範網站",
+  "lang": "zh-Hant",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f4ef",
+  "theme_color": "#0b4f30",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
