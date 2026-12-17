@@ -97,10 +97,9 @@ export default function CarePage() {
         <div className="panel-foot">最後更新：{updated || "—"}（台灣時間）</div>
       </section>
       <section className="panel map-panel"><div className="panel-heading"><div><span className="eyebrow">AREA VIEW</span><h2>社區概況</h2></div><span className="map-tag">示意地圖</span></div>
-        <div className="dashboard-map" role="img" aria-label="虛構示範區域地圖，僅供介面展示">
-          <svg viewBox="0 0 520 360" aria-hidden="true"><path d="M-15 68c94 13 103-19 184 1 72 17 98 79 183 55s124-70 180-34" /><path d="M32-8c-3 99 54 128 37 204s-1 115 39 172M176-10c-19 74 23 107 10 178s-38 118-17 203M315-8c-21 73 14 124 14 177s27 111 5 199M452-7c-10 80 19 129 7 192s-17 101 28 173" /><path d="M-10 219c89 15 128-8 207 13s133 51 211 26 99-30 137-20M-12 307c82-12 114 10 177 0s117-42 207-28 119 13 190-10" /><path className="dashboard-park" d="M215 29c39-17 73-10 88 17 15 25-9 53-37 52-40-1-70-38-51-69ZM370 220c34-26 78-10 74 24-3 30-42 49-71 34-23-12-26-40-3-58Z" /></svg>
+        <div className="dashboard-map" role="img" aria-label="臺北市村里界線示意圖，底圖為提供的圖片；彩色點位為虛構個案位置，僅供介面展示">
           {cases.filter((item) => filter === "all" || item.status === filter).map((item, index) => <span key={item.id} className={"map-dot map-dot-" + item.status} style={{ left: (18 + index * 17) % 78 + 8 + "%", top: (24 + index * 19) % 58 + 20 + "%" }} aria-label={statusLabels[item.status]}><i /></span>)}
-          <span className="map-area-label area-one">松林里</span><span className="map-area-label area-two">新和里</span><span className="map-area-label area-three">文德里</span>
+          <span className="map-demo-label">個案點位為虛構示意</span>
         </div>
         <div className="map-legend"><span><i className="legend-dot red" />緊急</span><span><i className="legend-dot yellow" />待關懷</span><span><i className="legend-dot green" />平安</span><span><i className="legend-dot gray" />暫停</span></div>
       </section>
