@@ -12,6 +12,9 @@ export default function CarePage() {
   const [filter, setFilter] = useState<"all" | CareStatus>("all");
   const [role, setRole] = useState("");
   const [demoAccess, setDemoAccess] = useState(false);
+  const [demoEmail, setDemoEmail] = useState("");
+  const [demoPassword, setDemoPassword] = useState("");
+  const [loginError, setLoginError] = useState("");
   const [updated, setUpdated] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -60,16 +63,29 @@ export default function CarePage() {
     } catch { setError("連線失敗，請稍後再試。"); }
     finally { setClaiming(false); }
   }
+  function demoLogin() {
+    if (demoEmail.trim().toLowerCase() !== "demo@map.test" || demoPassword !== "map-demo-123" || !role) {
+      setLoginError("請使用頁面提供的模擬帳號、密碼，並選擇示範身分。");
+      return;
+    }
+    setLoginError("");
+    setDemoAccess(true);
+  }
   if (!demoAccess) return <PageFrame active="care"><main className="dashboard-page access-gate">
-    <span className="eyebrow"><span className="eyebrow-dot" />關懷者專區</span><h1>先選擇示範檢視身分</h1><p>正式服務須登入並驗證角色。本課程版本沒有登入或個案權限系統，以下只提供虛構資料預覽。</p>
-    <label className="role-select-label">選擇一種示範角色<select value={role} onChange={(event) => setRole(event.target.value)}><option value="">請選擇</option>{roles.map((item) => <option key={item}>{item}</option>)}</select></label>
-    <button className="button button-dark" disabled={!role} onClick={() => setDemoAccess(true)}>查看虛構示範資料 <span aria-hidden="true">→</span></button>
-    <DemoNotice>角色選擇只控制介面示範，不是登入或正式權限驗證。一般鄰居／路人請使用免登入異常通報入口。</DemoNotice>
+    <span className="eyebrow"><span className="eyebrow-dot" />關懷者專區・模擬登入</span><h1>登入課堂示範帳號</h1><p>帳號、密碼和身分都只是前端假資料，不會建立帳戶、驗證真實身分或保存密碼。</p>
+    <label className="role-select-label">模擬電子郵件<input type="email" autoComplete="off" value={demoEmail} onChange={(event) => setDemoEmail(event.target.value)} placeholder="demo@map.test" /></label>
+    <label className="role-select-label">模擬密碼<input type="password" autoComplete="new-password" value={demoPassword} onChange={(event) => setDemoPassword(event.target.value)} placeholder="map-demo-123" /></label>
+    <label className="role-select-label">模擬檢視身分<select value={role} onChange={(event) => setRole(event.target.value)}><option value="">請選擇</option>{roles.map((item) => <option key={item}>{item}</option>)}</select></label>
+    <p className="demo-login-credentials">課堂假帳號：<strong>demo@map.test</strong><br />課堂假密碼：<strong>map-demo-123</strong></p>
+    {loginError && <p className="form-error" role="alert">{loginError}</p>}
+    <button className="button button-dark" disabled={!role || !demoEmail || !demoPassword} onClick={demoLogin}>模擬登入並查看資料 <span aria-hidden="true">→</span></button>
+    <DemoNotice>這不是正式登入或權限驗證。一般鄰居／路人請使用免登入異常通報入口。</DemoNotice>
   </main></PageFrame>;
 
   return <PageFrame active="care"><main className="dashboard-page">
     <div className="dashboard-heading"><div><span className="eyebrow"><span className="eyebrow-dot" />關懷者專區</span><h1>社區關懷儀表板</h1><p>先看需要優先關心的狀況，再依照你的角色採取行動。</p></div><label className="role-select-label">示範檢視身分<select value={role} onChange={(event) => setRole(event.target.value)}>{roles.map((item) => <option key={item}>{item}</option>)}</select></label></div>
-    <DemoNotice>示範資料，不是真實個案或即時位置；身分選單只用於展示介面，並非正式登入或權限驗證。</DemoNotice>
+    <DemoNotice>模擬帳號已登入：{demoEmail}（{role}）。示範資料、角色與所有連線狀態都是虛構內容。</DemoNotice>
+    <section className="connection-demo" aria-label="服務連線模擬狀態"><div className="connection-demo-heading"><div><span className="eyebrow">SIMULATED CONNECTIONS</span><h2>課堂服務連線演示</h2></div><span className="map-tag">全部為假狀態</span></div><div className="connection-demo-grid">{["登入帳號", "資料庫", "GPS 定位", "LINE 通知", "簡訊", "語音電話"].map((service) => <div className="connection-demo-card" key={service}><span className="connection-demo-dot" aria-hidden="true">✓</span><strong>{service}</strong><small>模擬已連線・未連外</small></div>)}</div><p>這些卡片只展示介面，不會連到服務商、讀取真實定位、儲存資料或發送通知。</p></section>
     <section className="metric-grid" aria-label="示範個案摘要">
       <div className="metric-card metric-red"><span className="metric-label">需要即時留意</span><strong>{counts.red.toString().padStart(2, "0")}</strong><span>緊急案件</span></div><div className="metric-card metric-yellow"><span className="metric-label">今日需關懷</span><strong>{counts.yellow.toString().padStart(2, "0")}</strong><span>尚未回報或新通報</span></div><div className="metric-card metric-green"><span className="metric-label">今日已平安</span><strong>{counts.green.toString().padStart(2, "0")}</strong><span>已完成報平安</span></div><div className="metric-card metric-gray"><span className="metric-label">暫停關懷</span><strong>{counts.gray.toString().padStart(2, "0")}</strong><span>排程暫停中</span></div>
     </section>
@@ -95,4 +111,5 @@ export default function CarePage() {
   {selected && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null); }}><section className="case-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button className="modal-close" autoFocus onClick={() => setSelected(null)} aria-label="關閉">×</button><span className="eyebrow">示範案件・{selected.id}</span><h2 id="modal-title">{selected.label}</h2><StatusMark status={selected.status} /><p className="modal-description">{selected.detail}</p><div className="modal-meta"><span>示範區域</span><strong>{selected.area}</strong><span>更新時間</span><strong>{selected.updatedAt}</strong></div>{selected.status === "red" && <button className="button button-dark modal-action" onClick={() => void claim(selected)} disabled={claiming}>{claiming ? "處理中…" : selected.claimedBy ? "已由 " + selected.claimedBy + " 認領" : "我已接手處理"} <span>→</span></button>}<DemoNotice>不含真實身分或住址；此示範按鈕不會通知任何人。</DemoNotice></section></div>}
   </PageFrame>;
 }
+
 
