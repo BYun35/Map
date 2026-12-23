@@ -2,9 +2,23 @@
 
 ## 規格版本
 
-- B/BRIEF.md 已同步 C 分支根目錄最新版，來源分支提交：`9a78243ac2f2779f9c2f5aeea5a95fc1bd583c0a`。
-- C `tests/10 - BRIEF 邏輯檢查結果.md`：BRIEF 文件邏輯 12/12 通過。
-- 該報告只驗證文件；網站、API、瀏覽器與外部服務尚未測試。
+- B/BRIEF.md 已同步 C 分支提交 `7e4f130`；包含地址選單與門牌輸入規格、第 9.1 節規格解釋、R-001～R-013 文件驗收案例。
+- C `tests/19 - BRIEF 第一部分測試通過報告.md`：BRIEF 文件檢查通過；報告明確說明沒有測網站。
+- C `tests/17 - 網站功能測試結果.md`：舊版 B commit `6fd36016704619b4e9b0aaced7c4fc444f684cb2` 的示範網站 10/10 通過，lint/build 通過；這不是目前 B 工作樹的測試結果。
+- A 分支最新地圖圖片已放入 `B/game/public/taipei-village-map.jpg`。
+- Supabase 與跨分頁示範資料層已在 B/game 實作；未設定 Supabase 憑證時使用虛構資料。
+
+## 本輪需重測的新增功能
+
+- [ ] 在 `/check-in/lin` 點「點我報平安」後，另一個已開啟的 `/dashboard` 分頁應立即把林添福標示為已回報。Codex 本輪已確認此項通過。
+- [ ] 開啟 `/check-in/lin`、`/check-in/huang`、`/check-in/chang`、`/check-in/wang`，姓名及各自回報狀態對應五筆虛構長者。
+- [ ] 在 `.env.local` 設定 `NEXT_PUBLIC_SUPABASE_URL` 與 `NEXT_PUBLIC_SUPABASE_ANON_KEY` 並套用 `B/game/supabase-schema.sql` 後，回報寫入 Supabase 且後台收到 `check_ins` Realtime 更新。
+- [ ] 未提供 Supabase 憑證時，使用兩個相同來源的瀏覽器分頁確認 localStorage 與 BroadcastChannel 即時同步。
+- [ ] 全站柔和下雪背景每頁約 60 片，使用 Canvas／requestAnimationFrame，縮放自適應且不阻擋按鈕；系統偏好減少動態時停用動畫。
+
+## 執行方式
+
+測試來源必須是 GitHub 的 **B 分支**最新完整提交，網站專案在 `B/game`。安裝依賴後啟動 `pnpm dev`，分別開啟 `http://localhost:3000/check-in/demo` 與 `http://localhost:3000/dashboard`；點擊長者端回報後立即查看後台五位長者清單。電話號碼為遮蔽假資料；聯繫與撥號按鈕不會實際打電話。 C 的既有網站報告測試 SHA 為 `6fd3601`；本次 Supabase 資料層與雪景背景尚未包含在該報告，請重新測試後將結果寫回 C 分支測試資料夾。
 
 ## 網站重測
 

@@ -22,4 +22,3 @@
 登入和服務狀態也都是課堂模擬：`demo@map.test` / `map-demo-123`。不需要任何服務商帳號或 API 金鑰。操作流程請見 [INTEGRATION_SETUP.md](./INTEGRATION_SETUP.md)。
 
 需求依專案根目錄的 BRIEF.md；C 的規格審查結果及功能測試交接資料在 tests/。
-

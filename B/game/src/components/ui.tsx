@@ -7,7 +7,7 @@ import Link from "next/link";
 export function BrandMark() {
   return <span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M7 30.5 14.2 9l7.2 21.5L26 17l7 13.5" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" /><circle cx="14.2" cy="9" r="3.4" fill="currentColor" /><circle cx="26" cy="17" r="3.4" fill="currentColor" /></svg></span>;
 }
-export function AppHeader({ active }: { active?: "elder" | "care" }) {
+export function AppHeader({ active, mode = "service" }: { active?: "elder" | "care"; mode?: "service" | "demo" }) {
   const [language, setLanguage] = useState("zh-TW");
   const [speechStatus, setSpeechStatus] = useState("");
 
@@ -36,10 +36,10 @@ export function AppHeader({ active }: { active?: "elder" | "care" }) {
     window.speechSynthesis.speak(utterance);
   }
 
-  return <header className="site-header"><Link className="brand" href="/" aria-label="Map 社區安心守望首頁"><BrandMark /><span className="brand-copy"><strong>Map</strong><small>社區安心守望</small></span></Link><nav className="top-nav" aria-label="主要導覽"><Link className={active === "elder" ? "nav-link active" : "nav-link"} href="/elder">長者服務</Link><Link className={active === "care" ? "nav-link active" : "nav-link"} href="/care">關懷者專區</Link><Link className="nav-link" href="/neighbor-report">異常通報</Link></nav><div className="assist-tools"><label><span className="sr-only">語音朗讀語言</span><select value={language} onChange={(event) => setLanguage(event.target.value)} aria-label="語音朗讀語言"><option value="zh-TW">國語</option><option value="nan-TW">台語</option></select></label><button type="button" onClick={speakPage}>朗讀本頁</button><span className="demo-badge"><i />示範模式</span><span className="sr-only" role="status" aria-live="polite">{speechStatus}</span></div></header>;
+  return <header className="site-header"><Link className="brand" href="/" aria-label="Map 社區安心守望首頁"><BrandMark /><span className="brand-copy"><strong>Map</strong><small>社區安心守望</small></span></Link><nav className="top-nav" aria-label="主要導覽"><Link className={active === "elder" ? "nav-link active" : "nav-link"} href="/check-in/demo">長者服務</Link><Link className={active === "care" ? "nav-link active" : "nav-link"} href="/care">關懷者入口</Link><Link className="nav-link" href="/neighbor-report">異常通報</Link><Link className="nav-link" href="/demo">課堂展示</Link></nav><div className="assist-tools"><label><span className="sr-only">語音朗讀語言</span><select value={language} onChange={(event) => setLanguage(event.target.value)} aria-label="語音朗讀語言"><option value="zh-TW">國語</option><option value="nan-TW">台語</option></select></label><button type="button" onClick={speakPage}>朗讀本頁</button><span className="demo-badge"><i />{mode === "demo" ? "課堂展示" : "尚未正式啟用"}</span><span className="sr-only" role="status" aria-live="polite">{speechStatus}</span></div></header>;
 }
-export function PageFrame({ children, active }: { children: ReactNode; active?: "elder" | "care" }) {
-  return <div className="app-frame"><AppHeader active={active} />{children}<footer className="site-footer"><span>讓關懷更近一點</span><span>Map 社區安心守望・課程示範版</span></footer></div>;
+export function PageFrame({ children, active, mode = "service" }: { children: ReactNode; active?: "elder" | "care"; mode?: "service" | "demo" }) {
+  return <div className="app-frame"><AppHeader active={active} mode={mode} />{children}<footer className="site-footer"><span>讓關懷更近一點</span><span>Map 社區安心守望{mode === "demo" ? "・課堂展示" : "・服務尚未正式啟用"}</span></footer>{mode === "demo" && <DemoViewSwitcher active={active} />}</div>;
 }
 export function StatusMark({ status }: { status: "green" | "yellow" | "red" | "gray" }) {
   const labels = { green: "平安", yellow: "待關懷", red: "緊急", gray: "暫停" };
@@ -48,5 +48,9 @@ export function StatusMark({ status }: { status: "green" | "yellow" | "red" | "g
 }
 export function DemoNotice({ children }: { children: ReactNode }) {
   return <p className="demo-notice"><span aria-hidden="true">ⓘ</span>{children}</p>;
+}
+
+function DemoViewSwitcher({ active }: { active?: "elder" | "care" }) {
+  return <nav className="view-switcher" aria-label="示範畫面切換"><span>課堂展示</span><Link href="/demo/check-in" aria-current={active === "elder" ? "page" : undefined}>長者</Link><Link href="/demo/care" aria-current={active === "care" ? "page" : undefined}>關懷者</Link></nav>;
 }
 

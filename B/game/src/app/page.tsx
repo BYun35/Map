@@ -8,7 +8,7 @@ export default function Home() {
       <main>
         <section className="hero-wrap">
           <div className="hero-copy">
-            <div className="eyebrow"><span className="eyebrow-dot" />MAP・社區安心守望</div>
+            <div className="eyebrow"><span className="eyebrow-dot" />一般使用者入口・介面預覽</div>
             <h1>讓每一聲早安，<br /><em>成為最溫柔的守護網。</em></h1>
             <p className="hero-lede">為長者與社區關懷者打造簡單的平安回報入口。<br />一句回報，讓關心更靠近。</p>
             <div className="home-schedule" aria-label="每日守望時間軸，示範規劃">
@@ -21,8 +21,8 @@ export default function Home() {
               </div>
             </div>
             <div className="hero-actions">
-              <Link className="button button-dark" href="/elder">開始使用 <span aria-hidden="true">↗</span></Link>
-              <a className="text-link" href="#choose">先選擇使用身分 <span aria-hidden="true">↓</span></a>
+              <a className="button button-dark" href="#choose">選擇服務入口 <span aria-hidden="true">↘</span></a>
+              <Link className="text-link" href="/demo">前往課堂展示 <span aria-hidden="true">↗</span></Link>
             </div>
           </div>
           <div className="hero-art" aria-label="溫暖社區守護插畫">
@@ -60,7 +60,7 @@ export default function Home() {
             <p>依照你的身分，選擇最適合的服務入口。</p>
           </div>
           <div className="entry-grid">
-            <Link className="entry-card elder-card" href="/elder">
+            <Link className="entry-card elder-card" href="/check-in/demo">
               <div className="entry-card-top"><span className="entry-icon icon-sun">☀</span><span className="entry-arrow">↗</span></div>
               <span className="entry-kicker">FOR OLDER ADULTS</span>
               <h3>我是長者</h3>
@@ -71,12 +71,12 @@ export default function Home() {
               <div className="entry-card-top"><span className="entry-icon icon-leaf">⌁</span><span className="entry-arrow">↗</span></div>
               <span className="entry-kicker">FOR CARE NETWORK</span>
               <h3>我是關懷者</h3>
-              <p>查看示範社區狀態、回應通報，掌握需要關心的個案。</p>
+              <p>關懷者登入介面預覽。正式個案資料與帳號服務尚未啟用。</p>
               <span className="entry-cta">前往關懷者專區 <b>→</b></span>
             </Link>
           </div>
           <div className="neighbor-entry"><span>你是鄰居或路人？</span><Link href="/neighbor-report">免登入提交社區異常通報 <b aria-hidden="true">→</b></Link></div>
-          <DemoNotice>目前為課程示範網站，使用虛構資料；尚未連接真實個案、LINE、簡訊或語音服務。</DemoNotice>
+          <DemoNotice>目前提供一般使用者介面預覽。報平安、通報與個案資料仍使用示範資料；尚未接通正式登入、資料保存或通知服務，請勿輸入真實個資，也不要依賴本網站處理緊急事件。</DemoNotice>
         </section>
         <section className="quote-strip"><BrandMark /><p>一個簡單的回報，讓關心不再只是等待。</p><span>CARE STARTS HERE</span></section>
       </main>

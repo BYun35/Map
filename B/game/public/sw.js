@@ -1,5 +1,5 @@
 const CACHE_NAME = "map-demo-shell-v2";
-const APP_ROUTES = ["/", "/elder", "/report", "/neighbor-report", "/emergency", "/offline.html", "/manifest.webmanifest"];
+const APP_ROUTES = ["/", "/elder", "/check-in/demo", "/care", "/dashboard", "/report", "/neighbor-report", "/emergency", "/offline.html", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_ROUTES)).then(() => self.skipWaiting()));

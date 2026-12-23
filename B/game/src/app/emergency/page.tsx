@@ -73,7 +73,7 @@ export default function EmergencyPage() {
     setError("");
   }
 
-  return <PageFrame active="elder"><main className="inner-page emergency-page">
+  return <PageFrame active="elder" mode="demo"><main className="inner-page emergency-page">
     <Link className="back-link" href="/elder">← 返回長者服務</Link>
     <div className="emergency-card"><div className="emergency-emblem" aria-hidden="true">!</div><span className="eyebrow">緊急求助</span><h1>{result ? "示範案件已建立" : seconds !== null ? "正在確認求助" : "你需要立即協助嗎？"}</h1>
       {!result && seconds === null && <><p className="emergency-lede">按下方按鈕會開始 5 秒可取消倒數。這是課程示範，只會建立虛構案件，不會真的撥號、通知或收集定位。</p><button className="button button-danger emergency-start" onClick={() => { setError(""); requestKey.current ||= crypto.randomUUID(); setSeconds(5); }}>開始 5 秒確認 <span>→</span></button></>}
@@ -85,4 +85,3 @@ export default function EmergencyPage() {
     </div>
   </main></PageFrame>;
 }
-

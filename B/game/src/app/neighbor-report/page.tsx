@@ -1,5 +1,3 @@
-import ReportPage from "@/app/report/page";
+import ReportFormView from "@/components/report-form-view";
 
-export default function NeighborReportPage() {
-  return <ReportPage neighbor />;
-}
+export default function NeighborReportPage() { return <ReportFormView neighbor />; }
