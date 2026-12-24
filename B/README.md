@@ -68,7 +68,7 @@ http://localhost:3000
 
 網址：`/neighbor-report`
 
-1. 選擇臺北市、松山區與里。34 個里名取自[臺北市鄰里服務網](https://li.taipei/Default.aspx#%E6%9D%BE%E5%B1%B1%E5%8D%80)。
+1. 選擇臺北市、行政區與里。12 個行政區及 442 筆里名取自[臺北市鄰里服務網](https://li.taipei/Default.aspx)，選擇行政區後會顯示該區的里。
 2. 輸入虛構道路名稱與門牌號碼。
 3. 選擇異常類型，例如：
    - 連續兩天沒看到人

@@ -3,13 +3,12 @@
 import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { PageFrame, DemoNotice } from "@/components/ui";
+import { taipeiVillages } from "@/lib/taipei-villages";
 
 const helpCategories = ["身體不舒服", "跌倒或受傷", "生活狀況異常", "其他"];
 const neighborCategories = ["連續兩天沒看到人", "信箱塞滿", "水電狀況異常", "疑似跌倒或精神恍惚", "其他"];
 const demoCounties = ["臺北市"];
-const demoDistricts: Record<string, string[]> = { 臺北市: ["松山區"] };
-// 里名取自臺北市鄰里服務網，通報的道路與門牌仍使用虛構資料。
-const songshanVillages = ["莊敬里", "東榮里", "三民里", "新益里", "富錦里", "新東里", "富泰里", "介壽里", "精忠里", "東光里", "龍田里", "東昌里", "東勢里", "中華里", "民有里", "民福里", "松基里", "慈祐里", "安平里", "鵬程里", "自強里", "吉祥里", "新聚里", "復盛里", "中正里", "中崙里", "美仁里", "吉仁里", "敦化里", "復源里", "復建里", "復勢里", "福成里"];
+const demoDistricts: Record<string, string[]> = { 臺北市: Object.keys(taipeiVillages) };
 type Recognition = {
   lang: string; continuous: boolean; interimResults: boolean;
   onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string; confidence: number }>> }) => void) | null;
@@ -85,9 +84,10 @@ export default function ReportFormView( { neighbor = false }: { neighbor?: boole
       if (typeof draft.area === "string") setArea(draft.area);
       if (draft.address && typeof draft.address === "object") {
         const address = draft.address as { county?: unknown; district?: unknown; village?: unknown; streetAddress?: unknown };
-        if (typeof address.county === "string") setCounty(address.county);
-        if (typeof address.district === "string") setDistrict(address.district);
-        if (typeof address.village === "string") setVillage(address.village);
+        const restoredCounty = typeof address.county === "string" && demoCounties.includes(address.county) ? address.county : "";
+        const restoredDistrict = typeof address.district === "string" && demoDistricts[restoredCounty]?.includes(address.district) ? address.district : "";
+        const restoredVillage = typeof address.village === "string" && taipeiVillages[restoredDistrict]?.includes(address.village) ? address.village : "";
+        setCounty(restoredCounty); setDistrict(restoredDistrict); setVillage(restoredVillage);
         if (typeof address.streetAddress === "string") setStreetAddress(address.streetAddress);
       }
       if (typeof draft.callback === "boolean") setCallback(draft.callback);
@@ -132,8 +132,8 @@ export default function ReportFormView( { neighbor = false }: { neighbor?: boole
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError(""); setErrorField("");
     if (!online || !navigator.onLine) { setOnline(false); return setError("目前離線，草稿已保留；尚未送出。若有立即危險，請使用手機撥打 119。"); }
-    if (neighbor && (!county || !district || !village || !streetAddress.trim())) {
-      const field = !county ? "county" : !district ? "district" : !village ? "village" : "street-address";
+    if (neighbor && (!demoCounties.includes(county) || !demoDistricts[county]?.includes(district) || !taipeiVillages[district]?.includes(village) || !streetAddress.trim())) {
+      const field = !demoCounties.includes(county) ? "county" : !demoDistricts[county]?.includes(district) ? "district" : !taipeiVillages[district]?.includes(village) ? "village" : "street-address";
       setError(field === "street-address" ? "請填寫虛構道路與門牌號碼。" : "請完成這個地區欄位的選擇。");
       setErrorField(field);
       document.getElementById(field)?.focus();
@@ -173,7 +173,7 @@ export default function ReportFormView( { neighbor = false }: { neighbor?: boole
         <div className="address-select-grid">
           <label htmlFor="county">縣市<select id="county" value={county} aria-invalid={errorField === "county"} onChange={(event) => { setCounty(event.target.value); setDistrict(""); setVillage(""); clearFieldError("county"); }}><option value="">選擇縣市</option>{demoCounties.map((item) => <option key={item} value={item}>{item}</option>)}</select>{fieldError("county")}</label>
           <label htmlFor="district">行政區<select id="district" value={district} aria-invalid={errorField === "district"} disabled={!county} onChange={(event) => { setDistrict(event.target.value); setVillage(""); clearFieldError("district"); }}><option value="">選擇行政區</option>{(demoDistricts[county] ?? []).map((item) => <option key={item} value={item}>{item}</option>)}</select>{fieldError("district")}</label>
-          <label htmlFor="village">里<select id="village" value={village} aria-invalid={errorField === "village"} disabled={!district} onChange={(event) => { setVillage(event.target.value); clearFieldError("village"); }}><option value="">選擇松山區的里</option>{(district === "松山區" ? songshanVillages : []).map((item) => <option key={item} value={item}>{item}</option>)}</select>{fieldError("village")}</label>
+          <label htmlFor="village">里<select id="village" value={village} aria-invalid={errorField === "village"} disabled={!district} onChange={(event) => { setVillage(event.target.value); clearFieldError("village"); }}><option value="">{district ? `選擇${district}的里` : "請先選行政區"}</option>{(taipeiVillages[district] ?? []).map((item) => <option key={item} value={item}>{item}</option>)}</select>{fieldError("village")}</label>
         </div>
         <small>里名依<a href="https://li.taipei/Default.aspx#%E6%9D%BE%E5%B1%B1%E5%8D%80" target="_blank" rel="noreferrer">臺北市鄰里服務網</a>公開資料；道路與門牌請填虛構資料。</small>
         <label className="field-label" htmlFor="street-address">道路名稱與門牌號碼 <span>必填・虛構地址</span></label>
