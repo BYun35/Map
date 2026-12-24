@@ -145,7 +145,7 @@ export default function ReportFormView( { neighbor = false }: { neighbor?: boole
     const photoError = validatePhotos(photos);
     if (photoError) { setError(photoError); document.getElementById("photos")?.focus(); return; }
     setBusy(true);
-    const payload = { action: "report", origin: neighbor ? "neighbor" : "elder", area: neighbor ? completeArea : area.trim(), anonymous, reporterName: anonymous ? "" : reporterName.trim(), category, description: description.trim(), callback, photoCount: photos?.length || 0 };
+    const payload = { action: "report", origin: neighbor ? "neighbor" : "elder", area: neighbor ? completeArea : area.trim(), county: neighbor ? county : "", district: neighbor ? district : "", village: neighbor ? village : "", anonymous, reporterName: anonymous ? "" : reporterName.trim(), category, description: description.trim(), callback, photoCount: photos?.length || 0 };
     const serializedPayload = JSON.stringify(payload);
     if (requestBody.current !== serializedPayload) {
       requestBody.current = serializedPayload;
@@ -154,7 +154,11 @@ export default function ReportFormView( { neighbor = false }: { neighbor?: boole
     try {
       const response = await fetch("/api/demo", { method: "POST", headers: { "Content-Type": "application/json", "Idempotency-Key": requestKey.current || crypto.randomUUID() }, body: serializedPayload });
       const result = await response.json();
-      if (!response.ok) setError(result.error || "送出失敗，請稍後再試。"); else { setCaseId(result.caseId); localStorage.removeItem(draftKey); window.history.replaceState(null, "", neighbor ? window.location.pathname : `?caseId=${encodeURIComponent(result.caseId)}`); }
+      if (!response.ok) setError(result.error || "送出失敗，請稍後再試。"); else {
+        setCaseId(result.caseId); localStorage.removeItem(draftKey);
+        if (neighbor && typeof BroadcastChannel !== "undefined") { const channel = new BroadcastChannel("map-demo-reports"); channel.postMessage({ type: "report" }); channel.close(); }
+        window.history.replaceState(null, "", neighbor ? window.location.pathname : `?caseId=${encodeURIComponent(result.caseId)}`);
+      }
     } catch { setError("連線逾時，尚未確認送出結果。請先用案件編號查詢；若沒有案件編號，可確認後沿用原操作重試。"); }
     finally { setBusy(false); }
   }
@@ -189,7 +193,7 @@ export default function ReportFormView( { neighbor = false }: { neighbor?: boole
       {neighbor ? <label className="check-row"><input type="checkbox" checked={anonymous} onChange={(event) => setAnonymous(event.target.checked)} /><span className="fake-check" /><span>匿名提交（示範資料不會保存聯絡方式）</span></label> : <label className="check-row"><input type="checkbox" checked={callback} onChange={(event) => setCallback(event.target.checked)} /><span className="fake-check" /><span>我希望關懷者回電聯絡我</span></label>}
       {error && !errorField && <p className="form-error" role="alert">{error}</p>}
       <div className="form-actions"><Link className="button button-quiet" href={neighbor ? "/" : "/elder"}>取消</Link><button className="button button-dark" disabled={busy}>{busy ? "處理中…" : neighbor ? "提交示範通報" : "送出協助需求"} <span>→</span></button></div>
-      <DemoNotice>{neighbor ? "課程示範版不會保存地點、說明、照片或身分，也不會通知真實單位。請勿輸入真實姓名、地址或其他個資。" : "這是示範服務，請勿輸入真實姓名、地址、健康資料或其他個人資訊；照片不會上傳。"}</DemoNotice>
+      <DemoNotice>{neighbor ? "課程示範版暫存行政區與里別供關懷者查看，不保存道路門牌、說明、照片或身分，也不會通知真實單位。請勿輸入真實姓名、地址或其他個資。" : "這是示範服務，請勿輸入真實姓名、地址、健康資料或其他個人資訊；照片不會上傳。"}</DemoNotice>
     </form>}
   </main></PageFrame>;
 }

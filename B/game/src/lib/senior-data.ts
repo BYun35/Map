@@ -1,4 +1,5 @@
 import { getSupabase } from "@/lib/supabase";
+import { demoAreas } from "@/lib/taipei-location";
 
 export type Senior = {
   id: string;
@@ -23,11 +24,11 @@ function todayInTaipei() {
   return new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Taipei" });
 }
 export const demoSeniors: Senior[] = [
-  { id: "senior-01", name: "陳阿月", phone: "09xx-xxx-101", token: "demo", avatar_color: "#91a987", created_at: "2026-01-04T00:00:00.000Z", area: "松林里" },
-  { id: "senior-02", name: "林添福", phone: "09xx-xxx-202", token: "lin", avatar_color: "#c49a72", created_at: "2026-01-08T00:00:00.000Z", area: "新和里" },
-  { id: "senior-03", name: "黃秀英", phone: "09xx-xxx-303", token: "huang", avatar_color: "#ad8f9f", created_at: "2026-01-12T00:00:00.000Z", area: "文德里" },
-  { id: "senior-04", name: "張明德", phone: "09xx-xxx-404", token: "chang", avatar_color: "#839bad", created_at: "2026-01-17T00:00:00.000Z", area: "松林里" },
-  { id: "senior-05", name: "王美珠", phone: "09xx-xxx-505", token: "wang", avatar_color: "#b99a61", created_at: "2026-01-22T00:00:00.000Z", area: "新和里" },
+  { id: "senior-01", name: "陳阿月", phone: "09xx-xxx-101", token: "demo", avatar_color: "#91a987", created_at: "2026-01-04T00:00:00.000Z", area: demoAreas.songshan },
+  { id: "senior-02", name: "林添福", phone: "09xx-xxx-202", token: "lin", avatar_color: "#c49a72", created_at: "2026-01-08T00:00:00.000Z", area: demoAreas.daan },
+  { id: "senior-03", name: "黃秀英", phone: "09xx-xxx-303", token: "huang", avatar_color: "#ad8f9f", created_at: "2026-01-12T00:00:00.000Z", area: demoAreas.wenshan },
+  { id: "senior-04", name: "張明德", phone: "09xx-xxx-404", token: "chang", avatar_color: "#839bad", created_at: "2026-01-17T00:00:00.000Z", area: demoAreas.songshan },
+  { id: "senior-05", name: "王美珠", phone: "09xx-xxx-505", token: "wang", avatar_color: "#b99a61", created_at: "2026-01-22T00:00:00.000Z", area: demoAreas.daan },
 ];
 
 function seed(): CheckIn[] {

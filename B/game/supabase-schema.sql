@@ -45,9 +45,9 @@ end $$;
 
 -- 下列五筆僅為虛構示範資料；電話號碼均遮蔽。
 insert into public.seniors (name, phone, token, avatar_color, area) values
-  ('陳阿月', '09xx-xxx-101', 'demo', '#91a987', '松林里'),
-  ('林添福', '09xx-xxx-202', 'lin', '#c49a72', '新和里'),
-  ('黃秀英', '09xx-xxx-303', 'huang', '#ad8f9f', '文德里'),
-  ('張明德', '09xx-xxx-404', 'chang', '#839bad', '松林里'),
-  ('王美珠', '09xx-xxx-505', 'wang', '#b99a61', '新和里')
+  ('陳阿月', '09xx-xxx-101', 'demo', '#91a987', '臺北市松山區莊敬里'),
+  ('林添福', '09xx-xxx-202', 'lin', '#c49a72', '臺北市大安區古莊里'),
+  ('黃秀英', '09xx-xxx-303', 'huang', '#ad8f9f', '臺北市文山區景行里'),
+  ('張明德', '09xx-xxx-404', 'chang', '#839bad', '臺北市松山區莊敬里'),
+  ('王美珠', '09xx-xxx-505', 'wang', '#b99a61', '臺北市大安區古莊里')
 on conflict (token) do nothing;

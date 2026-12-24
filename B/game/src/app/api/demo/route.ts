@@ -1,6 +1,7 @@
 import { randomUUID, createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { DemoCase, initialCases } from "@/lib/demo-data";
+import { taipeiArea } from "@/lib/taipei-location";
 
 type SavedReply = { status: number; body: Record<string, unknown>; fingerprint: string; expiresAt: number };
 const IDEMPOTENCY_TTL = 24 * 60 * 60 * 1000;
@@ -103,7 +104,13 @@ export async function POST(request: Request) {
     if (!category) return NextResponse.json({ error: "請選擇需要協助的狀況。" }, { status: 400 });
     if (description.length < 1 || description.length > 500) return NextResponse.json({ error: "補充說明請填寫 1 到 500 個字。" }, { status: 400 });
     if (!Number.isInteger(photoCount) || photoCount < 0 || photoCount > 3) return NextResponse.json({ error: "照片數量需介於 0 到 3 張。" }, { status: 400 });
+    let reportArea = "示範區";
     if (body.origin === "neighbor") {
+      const district = typeof body.district === "string" ? body.district : "";
+      const village = typeof body.village === "string" ? body.village : "";
+      const location = body.county === "臺北市" ? taipeiArea(district, village) : null;
+      if (!location) return NextResponse.json({ error: "請選擇臺北市的行政區與對應里別。" }, { status: 400 });
+      reportArea = location;
       const source = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "demo-local-device";
       const sourceHash = createHash("sha256").update(source).digest("hex");
       const cutoff = Date.now() - 60 * 60 * 1000;
@@ -115,7 +122,7 @@ export async function POST(request: Request) {
     const caseId = newCaseId();
     const origin = body.origin === "neighbor" ? "neighbor" : "elder";
     const createdAtUtc = new Date().toISOString();
-    cases = [{ id: caseId, label: body.origin === "neighbor" ? "新建立的示範異常通報" : "新建立的示範協助案件", area: "示範區", status: "yellow", updatedAt: "剛剛", detail: `${category}｜示範通報，未保存地點、描述或照片。`, origin }, ...cases];
+    cases = [{ id: caseId, label: body.origin === "neighbor" ? "新建立的示範異常通報" : "新建立的示範協助案件", area: reportArea, status: "yellow", updatedAt: "剛剛", detail: `${category}｜示範通報，未保存道路門牌、描述或照片。`, origin }, ...cases];
     return reply({ ok: true, caseId, subjectId: null, createdAtUtc, displayTimezone: "Asia/Taipei", source: origin === "neighbor" ? "neighbor_web" : "elder_web", status: "accepted", isSubmittedByDelegate: false, notificationStatus: "not_applicable", demo: true }, 201, key, fingerprint);
   }
 
