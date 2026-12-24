@@ -38,6 +38,18 @@
 .checkin-success{background:rgba(255,255,255,.86);backdrop-filter:blur(16px)}
 .sparkle{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle,#fff1b9,#d8a74c);box-shadow:0 0 15px #f1c55f;pointer-events:none}
 .elder-contact-link{backdrop-filter:blur(14px);background:rgba(255,255,255,.75)}
+.elder-choice-list{position:relative;z-index:1;width:min(100%,640px);display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}
+.elder-choice-list .checkin-button{grid-column:1 / -1;width:min(280px,68vw);height:min(280px,68vw);min-height:min(280px,68vw);justify-self:center}
+.elder-choice-button{min-height:112px;padding:18px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid #e7e5e4;border-radius:20px;background:#fff;color:#1c1917;text-align:center;text-decoration:none;box-shadow:0 10px 26px rgba(41,37,36,.07);cursor:pointer}
+.elder-choice-button:focus-visible,.elder-random-button:focus-visible{outline:4px solid #eab308;outline-offset:3px}
+.elder-choice-help{border-color:#f1d4a6;background:#fffaf0;color:#8a4b08}
+.elder-choice-emergency{border-color:#e8c2bd;background:#fff8f7;color:#8d3025}
+.elder-choice-icon{height:34px;display:grid;place-items:center}
+.elder-choice-button strong{font-size:19px}
+.elder-choice-button small{font-size:15px;color:#57534e}
+.elder-choice-button:disabled{opacity:.6;cursor:wait}
+.elder-random-button{position:relative;z-index:1;min-height:52px;margin:16px auto 0;padding:10px 20px;border:1px solid rgba(46,111,64,.25);border-radius:999px;background:rgba(255,255,255,.82);color:#245b36;font:inherit;font-weight:700;cursor:pointer}
+@media(max-width:560px){.elder-choice-list{grid-template-columns:1fr;gap:12px}.elder-choice-list .checkin-button{grid-column:auto;width:min(250px,64vw);height:min(250px,64vw);min-height:min(250px,64vw)}.elder-choice-button{min-height:92px;display:grid;grid-template-columns:38px 1fr;justify-content:start;text-align:left;padding:15px 18px}.elder-choice-icon{grid-row:span 2}.elder-choice-button small{align-self:start}}
 .app-frame:has(.midnight-dashboard){min-height:100vh;background:#090D16;color:#eff3fb}
 .app-frame:has(.midnight-dashboard) .site-header{border-bottom-color:rgba(255,255,255,.09)}
 .app-frame:has(.midnight-dashboard) .brand-copy strong,.app-frame:has(.midnight-dashboard) .nav-link,.app-frame:has(.midnight-dashboard) .site-footer{color:#e9eef8}
