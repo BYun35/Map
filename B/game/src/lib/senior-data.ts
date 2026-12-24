@@ -19,7 +19,9 @@ export type SeniorView = Senior & { status: "safe" | "need_help" | "pending"; la
 
 const STORE_KEY = "map-senior-checkins-v1";
 const CHANNEL_NAME = "map-senior-checkins";
-const day = new Date().toISOString().slice(0, 10);
+function todayInTaipei() {
+  return new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Taipei" });
+}
 export const demoSeniors: Senior[] = [
   { id: "senior-01", name: "陳阿月", phone: "09xx-xxx-101", token: "demo", avatar_color: "#91a987", created_at: "2026-01-04T00:00:00.000Z", area: "松林里" },
   { id: "senior-02", name: "林添福", phone: "09xx-xxx-202", token: "lin", avatar_color: "#c49a72", created_at: "2026-01-08T00:00:00.000Z", area: "新和里" },
@@ -30,12 +32,13 @@ export const demoSeniors: Senior[] = [
 
 function seed(): CheckIn[] {
   const now = new Date();
-  return [0, 2].map((index) => ({ id: `seed-${day}-${index}`, senior_id: demoSeniors[index].id, status: "safe", created_at: new Date(now.getTime() - (index + 1) * 1800000).toISOString() }));
+  return [0, 2].map((index) => ({ id: `seed-${todayInTaipei()}-${index}`, senior_id: demoSeniors[index].id, status: "safe", created_at: now.toISOString() }));
 }
 function readLocal(): CheckIn[] {
   try {
+    const day = todayInTaipei();
     const value = localStorage.getItem(STORE_KEY);
-    if (!value) { const initial = seed(); localStorage.setItem(STORE_KEY, JSON.stringify(initial)); return initial; }
+    if (!value) { const initial = seed(); localStorage.setItem(STORE_KEY, JSON.stringify({ day, checkIns: initial })); return initial; }
     const parsed = JSON.parse(value) as { day: string; checkIns: CheckIn[] };
     if (parsed.day !== day || !Array.isArray(parsed.checkIns)) { const initial = seed(); localStorage.setItem(STORE_KEY, JSON.stringify({ day, checkIns: initial })); return initial; }
     return parsed.checkIns;
@@ -78,16 +81,21 @@ export async function submitCheckIn(token: string, status: "safe" | "need_help")
     const { data: senior, error: lookupError } = await supabase.from("seniors").select("id").eq("token", token).maybeSingle();
     if (lookupError) throw lookupError;
     if (!senior) throw new Error("找不到這個示範回報連結。");
+    const { data: existing, error: existingError } = await supabase.from("check_ins").select("id,senior_id,status,created_at").eq("senior_id", senior.id).gte("created_at", new Date(`${todayInTaipei()}T00:00:00+08:00`).toISOString()).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    if (existingError) throw existingError;
+    if (existing?.status === status) return existing as CheckIn;
     const { data, error } = await supabase.from("check_ins").insert({ senior_id: senior.id, status }).select("id,senior_id,status,created_at").single();
     if (error) throw error;
     return data as CheckIn;
   }
   const senior = demoSeniors.find((item) => item.token === token);
   if (!senior) throw new Error("找不到這個示範回報連結。");
-  const record: CheckIn = { id: crypto.randomUUID(), senior_id: senior.id, status, created_at: new Date().toISOString() };
   const existing = readLocal();
+  const previous = existing.find((item) => item.senior_id === senior.id);
+  if (previous?.status === status) return previous;
+  const record: CheckIn = { id: crypto.randomUUID(), senior_id: senior.id, status, created_at: new Date().toISOString() };
   const updated = [record, ...existing.filter((item) => item.senior_id !== senior.id)];
-  localStorage.setItem(STORE_KEY, JSON.stringify({ day, checkIns: updated }));
+  localStorage.setItem(STORE_KEY, JSON.stringify({ day: todayInTaipei(), checkIns: updated }));
   notify();
   channel?.postMessage({ type: "check-in", record });
   return record;

@@ -7,10 +7,9 @@ import { PageFrame, DemoNotice } from "@/components/ui";
 const helpCategories = ["身體不舒服", "跌倒或受傷", "生活狀況異常", "其他"];
 const neighborCategories = ["連續兩天沒看到人", "信箱塞滿", "水電狀況異常", "疑似跌倒或精神恍惚", "其他"];
 const demoCounties = ["臺北市"];
-const demoDistricts: Record<string, string[]> = {
-  臺北市: ["中正區", "大同區", "中山區", "松山區", "大安區", "萬華區", "信義區", "士林區", "北投區", "內湖區", "南港區", "文山區"],
-};
-const demoVillages = ["松林里（虛構）", "新和里（虛構）", "文德里（虛構）"];
+const demoDistricts: Record<string, string[]> = { 臺北市: ["松山區"] };
+// 里名取自臺北市鄰里服務網，通報的道路與門牌仍使用虛構資料。
+const songshanVillages = ["莊敬里", "東榮里", "三民里", "新益里", "富錦里", "新東里", "富泰里", "介壽里", "精忠里", "東光里", "龍田里", "東昌里", "東勢里", "中華里", "民有里", "民福里", "松基里", "慈祐里", "安平里", "鵬程里", "自強里", "吉祥里", "新聚里", "復盛里", "中正里", "中崙里", "美仁里", "吉仁里", "敦化里", "復源里", "復建里", "復勢里", "福成里"];
 type Recognition = {
   lang: string; continuous: boolean; interimResults: boolean;
   onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string; confidence: number }>> }) => void) | null;
@@ -25,6 +24,7 @@ export default function ReportFormView( { neighbor = false }: { neighbor?: boole
   const [callback, setCallback] = useState(true);
   const [photos, setPhotos] = useState<FileList | null>(null);
   const [error, setError] = useState("");
+  const [errorField, setErrorField] = useState("");
   const [busy, setBusy] = useState(false);
   const [caseId, setCaseId] = useState("");
   const [area, setArea] = useState("");
@@ -44,6 +44,8 @@ export default function ReportFormView( { neighbor = false }: { neighbor?: boole
   const draftKey = neighbor ? "map-demo-neighbor-report-draft" : "map-demo-elder-report-draft";
   const categories = neighbor ? neighborCategories : helpCategories;
   const completeArea = [county, district, village, streetAddress.trim()].filter(Boolean).join(" ");
+  const fieldError = (id: string) => errorField === id && error ? <span className="inline-error" id={`${id}-error`} role="alert">{error}</span> : null;
+  const clearFieldError = (id: string) => { if (errorField === id) { setErrorField(""); setError(""); } };
 
   useEffect(() => {
     const handleOnline = () => setOnline(true);
@@ -128,16 +130,18 @@ export default function ReportFormView( { neighbor = false }: { neighbor?: boole
     return "";
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setError("");
+    event.preventDefault(); setError(""); setErrorField("");
     if (!online || !navigator.onLine) { setOnline(false); return setError("目前離線，草稿已保留；尚未送出。若有立即危險，請使用手機撥打 119。"); }
-    if (!category) { setError("請先選擇需要協助的狀況。"); document.getElementById("category")?.focus(); return; }
     if (neighbor && (!county || !district || !village || !streetAddress.trim())) {
-      setError("請選擇縣市、行政區與里，並填寫道路和門牌號碼。");
-      document.getElementById(!county ? "county" : !district ? "district" : !village ? "village" : "street-address")?.focus();
+      const field = !county ? "county" : !district ? "district" : !village ? "village" : "street-address";
+      setError(field === "street-address" ? "請填寫虛構道路與門牌號碼。" : "請完成這個地區欄位的選擇。");
+      setErrorField(field);
+      document.getElementById(field)?.focus();
       return;
     }
-    if (neighbor && !anonymous && !reporterName.trim()) { setError("選擇實名通報時，請填寫稱呼；示範版請使用虛構資料。"); document.getElementById("reporter-name")?.focus(); return; }
-    if (description.trim().length < 1 || description.trim().length > 500) { setError("補充說明請填寫 1 到 500 個字。"); document.getElementById("description")?.focus(); return; }
+    if (neighbor && !anonymous && !reporterName.trim()) { setError("選擇實名通報時，請填寫虛構稱呼。"); setErrorField("reporter-name"); document.getElementById("reporter-name")?.focus(); return; }
+    if (!category) { setError("請先選擇需要協助的狀況。"); setErrorField("category"); document.getElementById("category")?.focus(); return; }
+    if (description.trim().length < 1 || description.trim().length > 500) { setError("補充說明請填寫 1 到 500 個字。"); setErrorField("description"); document.getElementById("description")?.focus(); return; }
     const photoError = validatePhotos(photos);
     if (photoError) { setError(photoError); document.getElementById("photos")?.focus(); return; }
     setBusy(true);
@@ -167,22 +171,23 @@ export default function ReportFormView( { neighbor = false }: { neighbor?: boole
       {neighbor && <>
         <label className="field-label">事件地點 <span>必填・請使用虛構資料</span></label>
         <div className="address-select-grid">
-          <label htmlFor="county">縣市<select id="county" value={county} onChange={(event) => { setCounty(event.target.value); setDistrict(""); setVillage(""); }}><option value="">選擇縣市</option>{demoCounties.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
-          <label htmlFor="district">行政區<select id="district" value={district} disabled={!county} onChange={(event) => { setDistrict(event.target.value); setVillage(""); }}><option value="">選擇行政區</option>{(demoDistricts[county] ?? []).map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
-          <label htmlFor="village">里<select id="village" value={village} disabled={!district} onChange={(event) => setVillage(event.target.value)}><option value="">選擇里（示範）</option>{demoVillages.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+          <label htmlFor="county">縣市<select id="county" value={county} aria-invalid={errorField === "county"} onChange={(event) => { setCounty(event.target.value); setDistrict(""); setVillage(""); clearFieldError("county"); }}><option value="">選擇縣市</option>{demoCounties.map((item) => <option key={item} value={item}>{item}</option>)}</select>{fieldError("county")}</label>
+          <label htmlFor="district">行政區<select id="district" value={district} aria-invalid={errorField === "district"} disabled={!county} onChange={(event) => { setDistrict(event.target.value); setVillage(""); clearFieldError("district"); }}><option value="">選擇行政區</option>{(demoDistricts[county] ?? []).map((item) => <option key={item} value={item}>{item}</option>)}</select>{fieldError("district")}</label>
+          <label htmlFor="village">里<select id="village" value={village} aria-invalid={errorField === "village"} disabled={!district} onChange={(event) => { setVillage(event.target.value); clearFieldError("village"); }}><option value="">選擇松山區的里</option>{(district === "松山區" ? songshanVillages : []).map((item) => <option key={item} value={item}>{item}</option>)}</select>{fieldError("village")}</label>
         </div>
+        <small>里名依<a href="https://li.taipei/Default.aspx#%E6%9D%BE%E5%B1%B1%E5%8D%80" target="_blank" rel="noreferrer">臺北市鄰里服務網</a>公開資料；道路與門牌請填虛構資料。</small>
         <label className="field-label" htmlFor="street-address">道路名稱與門牌號碼 <span>必填・虛構地址</span></label>
-        <input id="street-address" value={streetAddress} maxLength={100} onChange={(event) => setStreetAddress(event.target.value)} placeholder="例如：示範路 123 號（虛構地址）" />
-        {!anonymous && <><label className="field-label" htmlFor="reporter-name">通報者稱呼 <span>必填・請使用虛構資料</span></label><input id="reporter-name" value={reporterName} maxLength={40} onChange={(event) => setReporterName(event.target.value)} placeholder="請勿輸入真實姓名" /></>}
+        <input id="street-address" value={streetAddress} aria-invalid={errorField === "street-address"} maxLength={100} onChange={(event) => { setStreetAddress(event.target.value); clearFieldError("street-address"); }} placeholder="例如：示範路 123 號（虛構地址）" />{fieldError("street-address")}
+        {!anonymous && <><label className="field-label" htmlFor="reporter-name">通報者稱呼 <span>必填・請使用虛構資料</span></label><input id="reporter-name" value={reporterName} maxLength={40} onChange={(event) => { setReporterName(event.target.value); clearFieldError("reporter-name"); }} placeholder="請勿輸入真實姓名" />{fieldError("reporter-name")}</>}
       </>}
       <label className="field-label" htmlFor="category">{neighbor ? "你看到哪一種狀況？" : "你遇到哪一種狀況？"}<span>必填</span></label>
-      <div id="category" className="choice-grid" role="group" aria-label="需要協助的狀況" tabIndex={-1}>{categories.map((item) => <button type="button" key={item} className={category === item ? "choice-chip selected" : "choice-chip"} onClick={() => { setCategory(item); setError(""); }} aria-pressed={category === item}>{item}</button>)}</div>
-      <label className="field-label" htmlFor="description">{neighbor ? "異常狀況說明" : "補充說明"} <span>1–500 字</span></label><textarea id="description" value={description} maxLength={500} onChange={(event) => setDescription(event.target.value)} placeholder="請用簡單的話說明目前的狀況。" aria-describedby="description-count" /><div className="character-count" id="description-count">{description.length} / 500</div>
+      <div id="category" className="choice-grid" role="group" aria-label="需要協助的狀況" tabIndex={-1}>{categories.map((item) => <button type="button" key={item} className={category === item ? "choice-chip selected" : "choice-chip"} onClick={() => { setCategory(item); clearFieldError("category"); }} aria-pressed={category === item}>{item}</button>)}</div>{fieldError("category")}
+      <label className="field-label" htmlFor="description">{neighbor ? "異常狀況說明" : "補充說明"} <span>1–500 字</span></label><textarea id="description" value={description} maxLength={500} onChange={(event) => { setDescription(event.target.value); clearFieldError("description"); }} placeholder="請用簡單的話說明目前的狀況。" aria-describedby="description-count" />{fieldError("description")}<div className="character-count" id="description-count">{description.length} / 500</div>
       <div className="speech-tools"><label htmlFor="speech-language">語音辨識語言</label><select id="speech-language" value={speechLanguage} onChange={(event) => setSpeechLanguage(event.target.value)}><option value="zh-TW">國語</option><option value="nan-TW">台語</option></select><button type="button" className="button button-quiet" onClick={startSpeechInput}>語音輸入</button></div>{speechMessage && <p className="speech-message" role="status">{speechMessage}</p>}
-      <label className="upload-box" htmlFor="photos"><span className="upload-symbol">＋</span><span><strong>新增照片（選填）</strong><small>最多 3 張，JPG 或 PNG，每張不超過 10MB</small></span><input id="photos" type="file" accept="image/jpeg,image/png" multiple onChange={(event) => { setPhotos(event.target.files); setError(validatePhotos(event.target.files)); }} /></label>
+      <label className="upload-box" htmlFor="photos"><span className="upload-symbol">＋</span><span><strong>新增照片（選填）</strong><small>最多 3 張，JPG 或 PNG，每張不超過 10MB</small></span><input id="photos" type="file" accept="image/jpeg,image/png" multiple onChange={(event) => { setPhotos(event.target.files); setErrorField(""); setError(validatePhotos(event.target.files)); }} /></label>
       {photos && photos.length > 0 && <p className="file-list">已選擇 {photos.length} 張照片；示範版不會上傳照片。</p>}
       {neighbor ? <label className="check-row"><input type="checkbox" checked={anonymous} onChange={(event) => setAnonymous(event.target.checked)} /><span className="fake-check" /><span>匿名提交（示範資料不會保存聯絡方式）</span></label> : <label className="check-row"><input type="checkbox" checked={callback} onChange={(event) => setCallback(event.target.checked)} /><span className="fake-check" /><span>我希望關懷者回電聯絡我</span></label>}
-      {error && <p className="form-error" role="alert">{error}</p>}
+      {error && !errorField && <p className="form-error" role="alert">{error}</p>}
       <div className="form-actions"><Link className="button button-quiet" href={neighbor ? "/" : "/elder"}>取消</Link><button className="button button-dark" disabled={busy}>{busy ? "處理中…" : neighbor ? "提交示範通報" : "送出協助需求"} <span>→</span></button></div>
       <DemoNotice>{neighbor ? "課程示範版不會保存地點、說明、照片或身分，也不會通知真實單位。請勿輸入真實姓名、地址或其他個資。" : "這是示範服務，請勿輸入真實姓名、地址、健康資料或其他個人資訊；照片不會上傳。"}</DemoNotice>
     </form>}

@@ -49,6 +49,10 @@
 .elder-choice-button small{font-size:15px;color:#57534e}
 .elder-choice-button:disabled{opacity:.6;cursor:wait}
 .elder-random-button{position:relative;z-index:1;min-height:52px;margin:16px auto 0;padding:10px 20px;border:1px solid rgba(46,111,64,.25);border-radius:999px;background:rgba(255,255,255,.82);color:#245b36;font:inherit;font-weight:700;cursor:pointer}
+.checkin-repeat-button{position:relative;z-index:1;min-height:60px;margin-top:16px;padding:10px 24px;border:2px solid #2e6f40;border-radius:16px;background:#fff;color:#245b36;font:inherit;font-weight:700;cursor:pointer}
+.checkin-previous{position:relative;z-index:1;margin:0 0 18px;padding:10px 16px;border:1px solid #b5cfb9;border-radius:14px;background:#eef6ee;color:#245b36;font-size:18px;font-weight:650;text-align:center}
+.checkin-repeat-button:focus-visible{outline:4px solid #eab308;outline-offset:3px}
+.checkin-success .checkin-repeat-notice{margin:8px 0 0;color:#245b36;font-size:18px;min-height:1.7em}
 @media(max-width:560px){.elder-choice-list{grid-template-columns:1fr;gap:12px}.elder-choice-list .checkin-button{grid-column:auto;width:min(250px,64vw);height:min(250px,64vw);min-height:min(250px,64vw)}.elder-choice-button{min-height:92px;display:grid;grid-template-columns:38px 1fr;justify-content:start;text-align:left;padding:15px 18px}.elder-choice-icon{grid-row:span 2}.elder-choice-button small{align-self:start}}
 .app-frame:has(.midnight-dashboard){min-height:100vh;background:#090D16;color:#eff3fb}
 .app-frame:has(.midnight-dashboard) .site-header{border-bottom-color:rgba(255,255,255,.09)}
