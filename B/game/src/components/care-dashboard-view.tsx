@@ -25,6 +25,7 @@ export default function CareDashboardView() {
   const [demoAccess, setDemoAccess] = useState(false);
   const [demoEmail, setDemoEmail] = useState("");
   const [demoPassword, setDemoPassword] = useState("");
+  const [selectedDemoAccount, setSelectedDemoAccount] = useState("");
   const [loginError, setLoginError] = useState("");
   const [updated, setUpdated] = useState("");
   const [loading, setLoading] = useState(true);
@@ -119,10 +120,10 @@ export default function CareDashboardView() {
   }
   if (!demoAccess) return <PageFrame active="care" mode="demo"><main className="dashboard-page access-gate">
     <span className="eyebrow"><span className="eyebrow-dot" />關懷者專區・模擬登入</span><h1>登入課堂示範帳號</h1><p>帳號、密碼和身分都只是前端假資料，不會建立帳戶、驗證真實身分或保存密碼。</p>
-    <label className="role-select-label">模擬電子郵件<input type="email" autoComplete="off" value={demoEmail} onChange={(event) => setDemoEmail(event.target.value)} placeholder="demo@map.test" /></label>
-    <label className="role-select-label">模擬密碼<input type="password" autoComplete="new-password" value={demoPassword} onChange={(event) => setDemoPassword(event.target.value)} placeholder="map-demo-123" /></label>
-    <label className="role-select-label">模擬檢視身分<select value={role} onChange={(event) => setRole(event.target.value)}><option value="">請選擇</option>{roles.map((item) => <option key={item}>{item}</option>)}</select></label>
-    <div className="demo-account-list" aria-label="可用的課堂示範帳號"><p>點選角色帶入假帳號；登入後只顯示該角色負責的虛構個案：</p>{demoAccounts.map((account) => <button className="demo-account-choice" type="button" key={account.email} onClick={() => { setRole(account.role); setDemoEmail(account.email); setDemoPassword(account.password); setLoginError(""); }}><strong>{account.role}</strong><span>{account.name}・{account.scope}</span><small>{account.email}　｜　{account.password}</small></button>)}</div>
+    <label className="role-select-label">模擬電子郵件<input type="email" autoComplete="off" value={demoEmail} onChange={(event) => { setDemoEmail(event.target.value); setSelectedDemoAccount(""); }} placeholder="demo@map.test" /></label>
+    <label className="role-select-label">模擬密碼<input type="password" autoComplete="new-password" value={demoPassword} onChange={(event) => { setDemoPassword(event.target.value); setSelectedDemoAccount(""); }} placeholder="map-demo-123" /></label>
+    <label className="role-select-label">模擬檢視身分<select value={role} onChange={(event) => { setRole(event.target.value); setSelectedDemoAccount(""); }}><option value="">請選擇</option>{roles.map((item) => <option key={item}>{item}</option>)}</select></label>
+    <div className="demo-account-list" aria-label="可用的課堂示範帳號"><p>點選角色帶入假帳號；登入後只顯示該角色負責的虛構個案：</p>{demoAccounts.map((account) => { const selected = selectedDemoAccount === account.email; return <button className={`demo-account-choice${selected ? " selected" : ""}`} type="button" key={account.email} aria-pressed={selected} onClick={() => { setSelectedDemoAccount(account.email); setRole(account.role); setDemoEmail(account.email); setDemoPassword(account.password); setLoginError(""); }}><span className="demo-account-choice-heading"><strong>{account.role}</strong><span className="demo-account-selected" aria-hidden="true">{selected ? "✓ 已選取" : "點選選取"}</span></span><span>{account.name}・{account.scope}</span><small>{account.email}　｜　{account.password}</small></button>; })}</div>
     {loginError && <p className="form-error" role="alert">{loginError}</p>}
     <button className="button button-dark" disabled={!role || !demoEmail || !demoPassword} onClick={demoLogin}>模擬登入並查看資料 <span aria-hidden="true">→</span></button>
     <DemoNotice>角色範圍只用於課堂假資料畫面，不是正式登入或安全權限控管。一般鄰居／路人請使用免登入異常通報入口。</DemoNotice>
