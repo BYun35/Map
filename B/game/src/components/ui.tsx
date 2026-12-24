@@ -1,8 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
+
+const taipeiClockFormatter = new Intl.DateTimeFormat("zh-TW", {
+  timeZone: "Asia/Taipei",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+});
+
+function LiveClock() {
+  const [now, setNow] = useState<Date | null>(null);
+
+  useEffect(() => {
+    setNow(new Date());
+    const timer = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  return <span className="live-clock"><span className="live-clock-label">現在時間・GMT+8</span><time dateTime={now?.toISOString()}>{now ? taipeiClockFormatter.format(now) : "--:--:--"}</time></span>;
+}
 
 export function BrandMark() {
   return <span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M7 30.5 14.2 9l7.2 21.5L26 17l7 13.5" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" /><circle cx="14.2" cy="9" r="3.4" fill="currentColor" /><circle cx="26" cy="17" r="3.4" fill="currentColor" /></svg></span>;
@@ -36,7 +56,7 @@ export function AppHeader({ active, mode = "service" }: { active?: "elder" | "ca
     window.speechSynthesis.speak(utterance);
   }
 
-  return <header className="site-header"><Link className="brand" href="/" aria-label="Map 社區安心守望首頁"><BrandMark /><span className="brand-copy"><strong>Map</strong><small>社區安心守望</small></span></Link><nav className="top-nav" aria-label="主要導覽"><Link className={active === "elder" ? "nav-link active" : "nav-link"} href="/check-in/demo">長者服務</Link><Link className={active === "care" ? "nav-link active" : "nav-link"} href="/care">關懷者入口</Link><Link className="nav-link" href="/neighbor-report">異常通報</Link><Link className="nav-link" href="/demo">課堂展示</Link></nav><div className="assist-tools"><label><span className="sr-only">語音朗讀語言</span><select value={language} onChange={(event) => setLanguage(event.target.value)} aria-label="語音朗讀語言"><option value="zh-TW">國語</option><option value="nan-TW">台語</option></select></label><button type="button" onClick={speakPage}>朗讀本頁</button><span className="demo-badge"><i />{mode === "demo" ? "課堂展示" : "尚未正式啟用"}</span><span className="sr-only" role="status" aria-live="polite">{speechStatus}</span></div></header>;
+  return <header className="site-header"><Link className="brand" href="/" aria-label="Map 社區安心守望首頁"><BrandMark /><span className="brand-copy"><strong>Map</strong><small>社區安心守望</small></span></Link><nav className="top-nav" aria-label="主要導覽"><Link className={active === "elder" ? "nav-link active" : "nav-link"} href="/check-in/demo">長者服務</Link><Link className={active === "care" ? "nav-link active" : "nav-link"} href="/care">關懷者入口</Link><Link className="nav-link" href="/neighbor-report">異常通報</Link><Link className="nav-link" href="/demo">課堂展示</Link></nav><div className="assist-tools"><LiveClock /><label><span className="sr-only">語音朗讀語言</span><select value={language} onChange={(event) => setLanguage(event.target.value)} aria-label="語音朗讀語言"><option value="zh-TW">國語</option><option value="nan-TW">台語</option></select></label><button type="button" onClick={speakPage}>朗讀本頁</button><span className="demo-badge"><i />{mode === "demo" ? "課堂展示" : "尚未正式啟用"}</span><span className="sr-only" role="status" aria-live="polite">{speechStatus}</span></div></header>;
 }
 export function PageFrame({ children, active, mode = "service" }: { children: ReactNode; active?: "elder" | "care"; mode?: "service" | "demo" }) {
   return <div className="app-frame"><AppHeader active={active} mode={mode} />{children}<footer className="site-footer"><span>讓關懷更近一點</span><span>Map 社區安心守望{mode === "demo" ? "・課堂展示" : "・服務尚未正式啟用"}</span></footer>{mode === "demo" && <DemoViewSwitcher active={active} />}</div>;
