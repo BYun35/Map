@@ -6,6 +6,11 @@ import { PageFrame, DemoNotice } from "@/components/ui";
 
 const helpCategories = ["身體不舒服", "跌倒或受傷", "生活狀況異常", "其他"];
 const neighborCategories = ["連續兩天沒看到人", "信箱塞滿", "水電狀況異常", "疑似跌倒或精神恍惚", "其他"];
+const demoCounties = ["臺北市"];
+const demoDistricts: Record<string, string[]> = {
+  臺北市: ["中正區", "大同區", "中山區", "松山區", "大安區", "萬華區", "信義區", "士林區", "北投區", "內湖區", "南港區", "文山區"],
+};
+const demoVillages = ["松林里（虛構）", "新和里（虛構）", "文德里（虛構）"];
 type Recognition = {
   lang: string; continuous: boolean; interimResults: boolean;
   onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string; confidence: number }>> }) => void) | null;
@@ -23,6 +28,10 @@ export default function ReportFormView( { neighbor = false }: { neighbor?: boole
   const [busy, setBusy] = useState(false);
   const [caseId, setCaseId] = useState("");
   const [area, setArea] = useState("");
+  const [county, setCounty] = useState("");
+  const [district, setDistrict] = useState("");
+  const [village, setVillage] = useState("");
+  const [streetAddress, setStreetAddress] = useState("");
   const [anonymous, setAnonymous] = useState(true);
   const [reporterName, setReporterName] = useState("");
   const [speechLanguage, setSpeechLanguage] = useState("zh-TW");
@@ -34,6 +43,7 @@ export default function ReportFormView( { neighbor = false }: { neighbor?: boole
   const requestBody = useRef("");
   const draftKey = neighbor ? "map-demo-neighbor-report-draft" : "map-demo-elder-report-draft";
   const categories = neighbor ? neighborCategories : helpCategories;
+  const completeArea = [county, district, village, streetAddress.trim()].filter(Boolean).join(" ");
 
   useEffect(() => {
     const handleOnline = () => setOnline(true);
@@ -52,18 +62,18 @@ export default function ReportFormView( { neighbor = false }: { neighbor?: boole
 
   useEffect(() => {
     if (!hydrated || caseId) return;
-    if (category || description || area || photos?.length) {
-      localStorage.setItem(draftKey, JSON.stringify({ category, description, area, callback, anonymous, reporterName }));
+    if (category || description || area || completeArea || photos?.length) {
+      localStorage.setItem(draftKey, JSON.stringify({ category, description, area, address: { county, district, village, streetAddress }, callback, anonymous, reporterName }));
     }
-  }, [hydrated, draftKey, category, description, area, callback, anonymous, reporterName, photos, caseId]);
+  }, [hydrated, draftKey, category, description, area, completeArea, county, district, village, streetAddress, callback, anonymous, reporterName, photos, caseId]);
 
   useEffect(() => {
-    const hasDraft = Boolean(category || description || area || reporterName || photos?.length);
+    const hasDraft = Boolean(category || description || area || completeArea || reporterName || photos?.length);
     if (!hasDraft || caseId) return;
     const protect = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; };
     window.addEventListener("beforeunload", protect);
     return () => window.removeEventListener("beforeunload", protect);
-  }, [category, description, area, reporterName, photos, caseId]);
+  }, [category, description, area, completeArea, reporterName, photos, caseId]);
 
   function restoreDraft() {
     try {
@@ -71,6 +81,13 @@ export default function ReportFormView( { neighbor = false }: { neighbor?: boole
       if (typeof draft.category === "string") setCategory(draft.category);
       if (typeof draft.description === "string") setDescription(draft.description);
       if (typeof draft.area === "string") setArea(draft.area);
+      if (draft.address && typeof draft.address === "object") {
+        const address = draft.address as { county?: unknown; district?: unknown; village?: unknown; streetAddress?: unknown };
+        if (typeof address.county === "string") setCounty(address.county);
+        if (typeof address.district === "string") setDistrict(address.district);
+        if (typeof address.village === "string") setVillage(address.village);
+        if (typeof address.streetAddress === "string") setStreetAddress(address.streetAddress);
+      }
       if (typeof draft.callback === "boolean") setCallback(draft.callback);
       if (typeof draft.anonymous === "boolean") setAnonymous(draft.anonymous);
       if (typeof draft.reporterName === "string") setReporterName(draft.reporterName);
@@ -114,13 +131,17 @@ export default function ReportFormView( { neighbor = false }: { neighbor?: boole
     event.preventDefault(); setError("");
     if (!online || !navigator.onLine) { setOnline(false); return setError("目前離線，草稿已保留；尚未送出。若有立即危險，請使用手機撥打 119。"); }
     if (!category) { setError("請先選擇需要協助的狀況。"); document.getElementById("category")?.focus(); return; }
-    if (neighbor && !area.trim()) { setError("請填寫事件地點或里別。"); document.getElementById("area")?.focus(); return; }
+    if (neighbor && (!county || !district || !village || !streetAddress.trim())) {
+      setError("請選擇縣市、行政區與里，並填寫道路和門牌號碼。");
+      document.getElementById(!county ? "county" : !district ? "district" : !village ? "village" : "street-address")?.focus();
+      return;
+    }
     if (neighbor && !anonymous && !reporterName.trim()) { setError("選擇實名通報時，請填寫稱呼；示範版請使用虛構資料。"); document.getElementById("reporter-name")?.focus(); return; }
     if (description.trim().length < 1 || description.trim().length > 500) { setError("補充說明請填寫 1 到 500 個字。"); document.getElementById("description")?.focus(); return; }
     const photoError = validatePhotos(photos);
     if (photoError) { setError(photoError); document.getElementById("photos")?.focus(); return; }
     setBusy(true);
-    const payload = { action: "report", origin: neighbor ? "neighbor" : "elder", area: area.trim(), anonymous, reporterName: anonymous ? "" : reporterName.trim(), category, description: description.trim(), callback, photoCount: photos?.length || 0 };
+    const payload = { action: "report", origin: neighbor ? "neighbor" : "elder", area: neighbor ? completeArea : area.trim(), anonymous, reporterName: anonymous ? "" : reporterName.trim(), category, description: description.trim(), callback, photoCount: photos?.length || 0 };
     const serializedPayload = JSON.stringify(payload);
     if (requestBody.current !== serializedPayload) {
       requestBody.current = serializedPayload;
@@ -143,7 +164,17 @@ export default function ReportFormView( { neighbor = false }: { neighbor?: boole
     {draftAvailable && !caseId && <div className="draft-banner" role="status"><span>找到這台裝置上未送出的示範草稿。</span><button type="button" onClick={restoreDraft}>載入草稿</button></div>}
     {caseId ? <section className="success-panel" aria-live="polite"><span className="success-icon">✓</span><span className="eyebrow">示範案件編號</span><strong className="case-number">{caseId}</strong><p>示範案件已建立。正式網站需連接通知服務後，才能通知真實的關懷者。</p><Link className="button button-dark" href={neighbor ? "/" : "/elder"}>{neighbor ? "返回首頁" : "返回長者服務"}</Link></section> :
     <form className="form-card" onSubmit={submit} noValidate>
-      {neighbor && <><label className="field-label" htmlFor="area">事件地點或里別 <span>必填・請使用虛構資料</span></label><input id="area" value={area} maxLength={100} onChange={(event) => setArea(event.target.value)} placeholder="例如：松林里 1 號（請勿填真實地址）" />{!anonymous && <><label className="field-label" htmlFor="reporter-name">通報者稱呼 <span>必填・請使用虛構資料</span></label><input id="reporter-name" value={reporterName} maxLength={40} onChange={(event) => setReporterName(event.target.value)} placeholder="請勿輸入真實姓名" /></>}</>}
+      {neighbor && <>
+        <label className="field-label">事件地點 <span>必填・請使用虛構資料</span></label>
+        <div className="address-select-grid">
+          <label htmlFor="county">縣市<select id="county" value={county} onChange={(event) => { setCounty(event.target.value); setDistrict(""); setVillage(""); }}><option value="">選擇縣市</option>{demoCounties.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+          <label htmlFor="district">行政區<select id="district" value={district} disabled={!county} onChange={(event) => { setDistrict(event.target.value); setVillage(""); }}><option value="">選擇行政區</option>{(demoDistricts[county] ?? []).map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+          <label htmlFor="village">里<select id="village" value={village} disabled={!district} onChange={(event) => setVillage(event.target.value)}><option value="">選擇里（示範）</option>{demoVillages.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+        </div>
+        <label className="field-label" htmlFor="street-address">道路名稱與門牌號碼 <span>必填・虛構地址</span></label>
+        <input id="street-address" value={streetAddress} maxLength={100} onChange={(event) => setStreetAddress(event.target.value)} placeholder="例如：示範路 123 號（虛構地址）" />
+        {!anonymous && <><label className="field-label" htmlFor="reporter-name">通報者稱呼 <span>必填・請使用虛構資料</span></label><input id="reporter-name" value={reporterName} maxLength={40} onChange={(event) => setReporterName(event.target.value)} placeholder="請勿輸入真實姓名" /></>}
+      </>}
       <label className="field-label" htmlFor="category">{neighbor ? "你看到哪一種狀況？" : "你遇到哪一種狀況？"}<span>必填</span></label>
       <div id="category" className="choice-grid" role="group" aria-label="需要協助的狀況" tabIndex={-1}>{categories.map((item) => <button type="button" key={item} className={category === item ? "choice-chip selected" : "choice-chip"} onClick={() => { setCategory(item); setError(""); }} aria-pressed={category === item}>{item}</button>)}</div>
       <label className="field-label" htmlFor="description">{neighbor ? "異常狀況說明" : "補充說明"} <span>1–500 字</span></label><textarea id="description" value={description} maxLength={500} onChange={(event) => setDescription(event.target.value)} placeholder="請用簡單的話說明目前的狀況。" aria-describedby="description-count" /><div className="character-count" id="description-count">{description.length} / 500</div>

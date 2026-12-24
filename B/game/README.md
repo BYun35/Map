@@ -4,8 +4,18 @@
 
 ## 啟動
 
+需要 Node.js 20.9 以上版本；本專案使用 `pnpm@11.25.0`。如果電腦沒有 Node.js，先安裝 Node.js，再開啟新的 PowerShell 視窗。
+
+    node --version
+    npm install --global pnpm@11.25.0
+    pnpm --version
     pnpm install
     pnpm dev
+
+若要檢查程式與正式建置：
+
+    pnpm lint
+    pnpm build
 
 開啟終端機顯示的本機網址，通常是 http://localhost:3000。
 
