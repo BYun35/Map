@@ -84,7 +84,19 @@ export default function CareDashboardView() {
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
   }, [selected]);
-  const scopedCases = cases.filter((item) => item.seniorId && canViewSenior(item.seniorId, item.area));
+  const checkInBySenior = new Map(seniorFeed.map((senior) => [senior.id, senior]));
+  const syncedCases = cases.map((item) => {
+    if (!item.seniorId) return item;
+    const checkIn = checkInBySenior.get(item.seniorId);
+    if (!checkIn || (checkIn.status !== "safe" && checkIn.status !== "need_help")) return item;
+    const updatedAt = checkIn.last_check_in
+      ? new Date(checkIn.last_check_in).toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Taipei" })
+      : "剛剛";
+    return checkIn.status === "safe"
+      ? { ...item, status: "green" as const, updatedAt: `今天 ${updatedAt}`, detail: "長者已從專屬頁面完成今日平安回報。" }
+      : { ...item, status: "yellow" as const, updatedAt: `今天 ${updatedAt}`, detail: "長者從專屬頁面提出需要協助。" };
+  });
+  const scopedCases = syncedCases.filter((item) => item.seniorId && canViewSenior(item.seniorId, item.area));
   const visibleCases = scopedCases.filter((item) => filter === "all" || item.status === filter).sort((a, b) => ({ red: 0, yellow: 1, green: 2, gray: 3 }[a.status] - { red: 0, yellow: 1, green: 2, gray: 3 }[b.status]));
   const counts = { red: scopedCases.filter((item) => item.status === "red").length, yellow: scopedCases.filter((item) => item.status === "yellow").length, green: scopedCases.filter((item) => item.status === "green").length, gray: scopedCases.filter((item) => item.status === "gray").length };
   const activeCount = Math.max(scopedCases.length - counts.gray, 0);
